@@ -1507,7 +1507,8 @@ function renderOptimizer(r, pop, roles, general, res){
     body = `<p class="status">${res.wantedCount ? `No swap for ${esc(labels)} keeps this deck in Bracket ${r.rec_b} and makes it stronger.` : `None of the popular decks play ${esc(labels)} cards that yours is missing, in at least 2 of ${N} decks.`} Try asking for something else.</p>`;
   }
   const skipped = res.rejected.length ? `<details class="skipped"><summary>Skipped because they'd raise the bracket (${res.rejected.length})</summary><ul>${res.rejected.slice(0,8).map(x=>`<li>${cardLink(x.name)}: ${x.why}.</li>`).join("")}</ul></details>` : "";
-  const used = `<details class="skipped"><summary>Decks this is based on (${N})</summary><ul>${pop.decks.map(d=>`<li>${extLink(d.url, esc(d.name||"Deck "+d.id))}${d.bracket?` · tagged Bracket ${d.bracket}`:""}${d.views?` · ${d.views.toLocaleString()} views`:""}</li>`).join("")}</ul></details>`;
+  const notes = (pop.notes||[]).length ? `<li class="x">Not used: ${pop.notes.map(esc).join("; ")}</li>` : "";
+  const used = `<details class="skipped"><summary>Decks this is based on (${N})</summary><ul>${notes}${pop.decks.map(d=>`<li>${extLink(d.url, esc(d.name||"Deck "+d.id))}${d.bracket?` · tagged Bracket ${d.bracket}`:""}${d.views?` · ${d.views.toLocaleString()} views`:""}</li>`).join("")}</ul></details>`;
   return head + body + skipped + used + `<p class="hint" style="margin-top:10px">Popular isn't the same as right for your plan. Read each card before you swap it in, and expect the cuts to need your judgment.</p>`;
 }
 function setOptBase(r){
