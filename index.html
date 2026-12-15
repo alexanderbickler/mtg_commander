@@ -114,6 +114,16 @@ button.primary:hover{background:var(--accent);filter:brightness(1.1)}
 .bm{font-size:15px}
 .bm summary{cursor:pointer;color:var(--accent);font-weight:600;padding:3px 0}
 .bm ol{margin:8px 0;padding-left:22px;display:grid;gap:8px}
+.edh-form{margin:8px 0;align-items:end}
+.edh-lab{display:grid;gap:4px;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.edh-lab select{font:16px var(--body);letter-spacing:0;text-transform:none;font-weight:400;color:var(--ink);background:var(--sunk);border:1px solid var(--field);border-radius:8px;padding:9px 10px;min-height:42px}
+.edh-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.edh-list li{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;background:var(--sunk);border:1px solid var(--rule);border-radius:8px;padding:8px 12px}
+.edh-info{display:grid;gap:2px;min-width:0;font-size:15px}
+.edh-info b{font-weight:700}
+.edh-sub{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.edh-acts{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.edh-acts button{min-height:38px;padding:5px 14px}
 .bmbtn{display:inline-block;font:600 14px var(--body);background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:5px 12px;text-decoration:none;cursor:grab}
 
 /* verdict */
@@ -331,6 +341,21 @@ code{font:14px var(--mono)}
         <label class="label" for="commander">Commander(s)</label>
         <input type="text" id="commander" placeholder="e.g. Cosmic Spider-Man" aria-describedby="cmd-hint">
         <p class="hint" id="cmd-hint">Name only. Separate partners with + or ;. Filled in automatically when the list has a Commander section.</p>
+        <details class="bm" id="edhbrowse">
+          <summary>Browse EDHREC decks for this commander</summary>
+          <div class="edh-form row">
+            <label class="edh-lab" for="edh-bracket">Bracket
+              <select id="edh-bracket"><option value="0">Any</option><option value="2">2 · Battlecruiser</option><option value="3">3 · Clash</option><option value="4">4 · High-Power</option><option value="5">5 · Unlimited</option></select>
+            </label>
+            <label class="edh-lab" for="edh-sort">Sort by
+              <select id="edh-sort"><option value="recent">Most recent</option><option value="price">Lowest price</option></select>
+            </label>
+            <button type="button" class="primary" id="edh-find">Find decks</button>
+          </div>
+          <p class="status" id="edh-msg" role="status" hidden></p>
+          <ul class="edh-list" id="edh-list" aria-label="EDHREC decks"></ul>
+          <p class="hint">Lists decks players have saved to EDHREC for the commander named above. Choose <b>Use this deck</b> to fill in the commander and decklist, then <b>Rate deck</b>.</p>
+        </details>
       </div>
       <div class="field">
         <label class="label" for="deck">Decklist</label>
@@ -1338,6 +1363,47 @@ async function importFromLink(){
     importMsg(fallback(esc(why)), "err");
   }
 }
+/* ---------- Browse EDHREC decks ---------- */
+// api/edhrec.js lists decks players saved on EDHREC for the commander. Choosing one puts its EDHREC link in the deck link box,
+// which loads it through the same importer as a pasted link (so errors and fallbacks behave the same).
+const EDHREC_API = DECK_PROXY.replace(/\/api\/deck$/, "/api/edhrec");
+const BRACKET_NAMES = {1:"Exhibition", 2:"Battlecruiser", 3:"Clash", 4:"High-Power", 5:"Unlimited"};
+let edhToken = 0;
+function edhMsg(html, kind){ const el = $("edh-msg"); el.hidden = !html; el.className = "status" + (kind==="err" ? " err" : ""); el.innerHTML = html || ""; }
+async function browseEdhrec(){
+  const cmd = $("commander").value.trim(), list = $("edh-list");
+  list.innerHTML = "";
+  if (!cmd){ edhMsg("Type the commander's name in the Commander field first.", "err"); $("commander").focus(); return; }
+  const token = ++edhToken, btn = $("edh-find"), bracket = $("edh-bracket").value, sort = $("edh-sort").value;
+  btn.disabled = true; edhMsg("Looking up EDHREC decks…");
+  try {
+    const res = await fetch(`${EDHREC_API}?commander=${encodeURIComponent(cmd)}&bracket=${bracket}&sort=${sort}&limit=12`, {headers:{Accept:"application/json"}});
+    const body = await res.json().catch(()=>({}));
+    if (token !== edhToken) return;
+    if (!res.ok) throw Object.assign(new Error(body.message || `The EDHREC lookup answered ${res.status}.`), {code: body.error});
+    const decks = Array.isArray(body.decks) ? body.decks.slice(0, 30) : [];
+    const counts = Object.entries(body.brackets || {}).map(([b,n])=>`${Number(n).toLocaleString("en-US")} in bracket ${esc(b)}`).join(", ");
+    if (!decks.length){
+      edhMsg(`No ${bracket!=="0" ? `bracket ${esc(bracket)} ` : ""}decks found on EDHREC for ${esc(cmd)}.${counts ? ` EDHREC has ${counts}.` : ""}`, "err");
+      return;
+    }
+    edhMsg(`${body.fallback ? "EDHREC has no page for that exact partner pair, so these are decks for one partner. " : ""}Showing ${decks.length} of ${Number(body.matching || 0).toLocaleString("en-US")} ${bracket!=="0" ? `bracket ${esc(bracket)} ` : ""}EDHREC decks${counts ? `. EDHREC has ${counts}` : ""}. Its brackets are its own estimates, so rate the deck here to check.`);
+    list.innerHTML = decks.map(d=>{
+      const id = String(d.id || "").replace(/[^\w-]/g, ""), b = Math.round(+d.bracket) || 0;
+      if (!id) return "";
+      const label = `${b ? `Bracket ${b}${BRACKET_NAMES[b] ? " · " + BRACKET_NAMES[b] : ""}` : "Bracket unknown"}, ${d.date ? "saved " + esc(d.date) : "date unknown"}`;
+      const tags = (Array.isArray(d.tags) ? d.tags : []).slice(0, 4).map(t=>esc(String(t).slice(0, 40))).join(", ");
+      return `<li><div class="edh-info"><b>${esc(label)}</b><span class="edh-sub">${d.price ? "$" + Math.round(+d.price).toLocaleString("en-US") + " · " : ""}salt ${esc(String(+d.salt || 0))} · ${Math.round(+d.creatures) || 0} creatures · ${Math.round(+d.lands) || 0} lands${tags ? " · " + tags : ""}</span></div>
+        <div class="edh-acts"><button type="button" data-edh="${id}" aria-label="Use this deck: ${esc(label)}">Use this deck</button>
+        <a href="https://edhrec.com/deckpreview/${id}" target="_blank" rel="noopener">View on EDHREC<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a></div></li>`;
+    }).join("");
+  } catch(e){
+    if (token !== edhToken) return;
+    edhMsg(e.code==="not_found" ? esc(e.message)
+      : e.name==="TypeError" ? "The EDHREC lookup couldn't be reached. Paste a deck link instead."
+      : `Couldn't list EDHREC decks (${esc(e.message || "network error")}). Paste a deck link instead.`, "err");
+  } finally { if (token === edhToken) btn.disabled = false; }
+}
 function importFromHash(){
   if (!location.hash.startsWith("#import=")) return;
   try { applyImport(JSON.parse(decodeURIComponent(location.hash.slice(8)))); }
@@ -1624,6 +1690,14 @@ setOptBase(null);
 $("loadsample").addEventListener("click", loadSample);
 $("clear").addEventListener("click", ()=>{ $("deck").value=""; $("commander").value=""; $("deckurl").value=""; lastImported=""; rated={deck:"",cmd:""}; importMsg(""); showUrl(); run(); });
 document.querySelectorAll('input[name="intent"]').forEach(i=>i.addEventListener("change", run));
+$("edh-find").addEventListener("click", browseEdhrec);
+$("edh-list").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-edh]"); if (!b) return;
+  const id = b.dataset.edh.replace(/[^\w-]/g, ""); if (!id) return;
+  $("deckurl").value = `https://edhrec.com/deckpreview/${id}`; lastImported = "";
+  showUrl(); importFromLink();
+  $("importmsg").scrollIntoView({block:"nearest"});
+});
 $("deckurl").addEventListener("input", ()=>{ showUrl(); clearTimeout(importTimer); importTimer = setTimeout(importFromLink, 400); });
 $("bookmarklet").href = BOOKMARKLET;
 $("bookmarklet").addEventListener("click", e=>{ e.preventDefault(); importMsg("Drag the <b>Send to Rater</b> button to your bookmarks bar, then click the bookmark while you're on a Moxfield, Archidekt, TappedOut or Deckstats deck page."); });
