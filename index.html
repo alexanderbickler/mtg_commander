@@ -316,7 +316,7 @@ code{font:14px var(--mono)}
         <input type="url" id="deckurl" placeholder="https://archidekt.com/decks/…" aria-describedby="deckurl-hint">
         <div class="urlout" id="urlout"></div>
         <p class="status" id="importmsg" role="status" hidden></p>
-        <p class="hint" id="deckurl-hint">Paste a deck link from Moxfield, Archidekt or MTGGoldfish (deck or archetype page) to fill in the deck. TappedOut and Deckstats block automated requests, so for those use the <b>One-click import</b> below. You can also paste any deck's text export into the decklist.</p>
+        <p class="hint" id="deckurl-hint">Paste a deck link from Moxfield, Archidekt, EDHREC (a deck preview page) or MTGGoldfish (deck or archetype page) to fill in the deck. TappedOut and Deckstats block automated requests, so for those use the <b>One-click import</b> below. You can also paste any deck's text export into the decklist.</p>
         <details class="bm" id="bmsetup">
           <summary>One-click import from Moxfield, Archidekt, TappedOut or Deckstats</summary>
           <ol>
@@ -1269,6 +1269,7 @@ const DECK_SITES = [
   [/^https?:\/\/(?:www\.)?archidekt\.com\/decks\/\d+/i, "Archidekt", true],
   [/^https?:\/\/(?:www\.)?tappedout\.net\/mtg-decks\/[a-z0-9-]+/i, "TappedOut", true],
   [/^https?:\/\/(?:www\.)?deckstats\.net\/decks\/\d+/i, "Deckstats", true],
+  [/^https?:\/\/(?:www\.)?edhrec\.com\/deckpreview\/[\w-]+/i, "EDHREC", false],
   [/^https?:\/\/(?:www\.)?mtggoldfish\.com\/(?:deck\/\d+|archetype\/[a-z0-9-]+)/i, "MTGGoldfish", false]
 ];
 const deckLink = u => { const hit = DECK_SITES.find(([re])=>re.test(String(u).trim())); return hit ? {site: hit[1], bookmark: hit[2]} : null; };
@@ -1294,7 +1295,7 @@ function applyImport(p){
   lastImported = $("deckurl").value.trim();
   showUrl();
   const n = cards.reduce((a,l)=>a + (parseInt(l,10) || 1), 0) + commanders.length;
-  const src = ["Moxfield","Archidekt","TappedOut","Deckstats","MTGGoldfish"].includes(p.src) ? p.src : "Moxfield";
+  const src = ["Moxfield","Archidekt","EDHREC","TappedOut","Deckstats","MTGGoldfish"].includes(p.src) ? p.src : "Moxfield";
   importMsg(`Imported ${p.name ? `“${esc(str(p.name,120))}” ` : ""}from ${src}: ${n} cards${commanders.length ? `, commander ${commanders.map(esc).join(" + ")}` : ", no commander found"}. Check the fields, then choose <b>Rate deck</b>.`);
   $("count").textContent = n + " cards";
   const el = $("result"); el.style.removeProperty("--tier");
@@ -1316,7 +1317,7 @@ async function importFromLink(){
   const open = `<a href="${esc(u)}" target="_blank" rel="noopener">Open the deck<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>`;
   const fallback = why => link.bookmark
     ? `${why} ${open} and click your <b>Send to Rater</b> bookmark, or paste the deck's text export below. ${setupHint}`
-    : `${why} ${open}, use ${esc(link.site)}'s export or download option to copy the decklist as text, and paste it below.`;
+    : `${why} ${open}, copy the decklist from ${esc(link.site)} as text (its export, download or copy option), and paste it below.`;
   importMsg(`Importing from ${link.site}…`);
   try {
     const res = await fetch(DECK_PROXY + "?url=" + encodeURIComponent(u), {headers:{Accept:"application/json"}});
@@ -1417,6 +1418,7 @@ async function computeSwaps(r, pop, roles, count){
     const f = classify(d); if (f.land) return null;
     let hits = OPT_ROLES.filter(x=>x.test(f));
     if (hits.some(x=>x.key==="removal"||x.key==="counter")) hits = hits.filter(x=>x.key!=="inter");   // "interaction" says nothing more
+    hits = [...hits.filter(x=>wantedKeys.has(x.key)), ...hits.filter(x=>!wantedKeys.has(x.key))];     // the roles asked for are listed first
     return {...c, d, f, share:c.n/N, hits, want: hits.some(x=>wantedKeys.has(x.key)) || (wantedKeys.has("inter") && (f.removal||f.counter))};
   }).filter(Boolean);
   const wanted = tagged.filter(c=>c.want).sort((a,b)=>b.n-a.n || a.name.localeCompare(b.name));
