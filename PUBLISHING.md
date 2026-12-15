@@ -70,3 +70,40 @@ When Wizards updates the Game Changers list (the live list is at https://scryfal
   ```
 
 The site updates within a minute or two.
+
+## Protecting `main` and Vercel settings
+
+These need the owner's own GitHub and Vercel logins. Changes made through an automated assistant's GitHub access can't set them, so run them yourself.
+
+### GitHub: protect `main`
+
+Easiest in the browser: **Settings → Branches → Add branch ruleset** (or classic rule) for `main`, with **Require a pull request before merging** (0 approvals is fine when you work alone), **Block force pushes** and **Restrict deletions**. Leave "Do not allow bypassing" off if you still want to push the odd fix yourself.
+
+Or from a terminal signed in with `gh` as the repository owner:
+
+```
+gh api -X PUT repos/alexanderbickler/mtg_commander/branches/main/protection --input - <<'JSON'
+{
+  "required_status_checks": null,
+  "enforce_admins": false,
+  "required_pull_request_reviews": {"required_approving_review_count": 0},
+  "restrictions": null,
+  "allow_force_pushes": false,
+  "allow_deletions": false
+}
+JSON
+```
+
+Check it with `gh api repos/alexanderbickler/mtg_commander/branches/main/protection --jq '{pr: .required_pull_request_reviews, force: .allow_force_pushes.enabled}'`.
+
+### Vercel (project `mtg_commander`)
+
+- **Settings → Git → Production Branch:** `main`. Pushes to any other branch then only create previews.
+- **Settings → Deployment Protection:** keep **Vercel Authentication** on for previews, so branch previews can't be used by others. Production stays public.
+- **Settings → Environment Variables:** `MOXFIELD_USER_AGENT` and `ARCHIDEKT_USER_AGENT` (if set) should be **Sensitive** and **Production only**. Set `ALLOWED_ORIGINS` only if you add a domain beyond the defaults.
+- **Firewall → Add rule:** rate limit the paths `/api/deck` and `/api/popular` (for example 30 requests a minute per IP, then block or challenge). Each uncached request calls Moxfield, Archidekt or EDHREC, so this protects their goodwill toward the site.
+- **Domains:** `www.mtg-commander-deckrater.xyz` and `mtgcommander.vercel.app` both serve the same project, so one deployment keeps them identical.
+
+### After a change
+
+Merge through a pull request, wait for the Vercel deployment, then open the three addresses and import a deck from each site. `mtgcommander.vercel.app`, the custom domain and the GitHub Pages site should serve identical HTML.

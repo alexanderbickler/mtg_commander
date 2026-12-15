@@ -137,12 +137,20 @@ How each site is read:
 
 If a list doesn't mark its commander, the commander box stays empty so you can type it. The importer only fetches deck links on these six sites, never other URLs. It caches each deck for 5 minutes, and gives up after 8 seconds. Vercel's free Hobby plan covers this use.
 
+**EDHREC notes.** EDHREC needs no key or user agent, and it loaded from Vercel when tested (the example `edhrec.com/deckpreview/drUlQXPqCE3qyI083sLdgg` imports as the deck with Satoru Umezawa: the commander plus 99 cards). Only `deckpreview` links work; EDHREC commander and average-deck pages are not decklists. An unknown or private id shows "doesn't exist or is private" with the paste-the-text fallback. The Send to Rater bookmark doesn't cover EDHREC. If EDHREC ever starts refusing servers, copy the decklist from the deck page as text and paste it into the decklist box. Browsing EDHREC decks by commander and picking one from a list isn't built; only links are imported.
+
+**Caching and CORS.** Both API functions always send `Vary: Origin`, and send `Access-Control-Allow-Origin` only to allowed sites. Without `Vary`, a reply cached after a request with no `Origin` header (curl, a monitor) could be served to a GitHub Pages visitor without the permission header and the browser would block it.
+
+## Protecting `main` and Vercel settings
+
+Setup that has to be done by the repository owner, in GitHub and Vercel. See [PUBLISHING.md](PUBLISHING.md#protecting-main-and-vercel-settings) for the exact steps: branch protection on `main`, Vercel's production branch, Sensitive environment variables, and a Firewall rate limit on `/api/deck` and `/api/popular`.
+
 ## Limits
 
 - Card draw, removal, tutor, ramp and finisher counts come from reading each card's rules text, so unusual wording can be missed or miscounted. Factor scoring and the bracket bands are estimates. Edit `POWER_WEIGHTS` and `powerLevel()` in `index.html` to tune them.
 - The power level and the land colors need an internet connection to reach Scryfall.
 - This is not legal advice. The theme and gems were designed to stay clear of Wizards' protected marks, but only a lawyer can assess legal risk.
-- Deck import relies on Moxfield's and Archidekt's own deck data, which they can change at any time. If an import stops working, paste the text export instead.
+- Deck import relies on Moxfield's, Archidekt's and EDHREC's own deck data, which they can change at any time. If an import stops working, paste the text export instead.
 - Mass land denial, extra-turn, combo and tutor detection uses built-in lists of well-known cards and may miss obscure ones. Use [Commander Spellbook's Find My Combos](https://commanderspellbook.com/find-my-combos/) for a full combo check.
 - Doesn't check the [banned list](https://magic.wizards.com/en/banned-restricted-list).
 - Wizards' bracket system is still in beta. When it updates the Game Changers list, edit `GAME_CHANGERS` and `GC_CATEGORIES` in `index.html` (the categories decide which cards count as fast mana), and the limits in `rate()`. The live list is on [Scryfall](https://scryfall.com/search?q=is%3Agamechanger).
