@@ -5,12 +5,12 @@
 // This only fetches deck pages from the supported sites, so it can't be used as an open proxy.
 //
 // Environment variables (all optional):
-//   ALLOWED_ORIGINS      comma-separated origins allowed to call this (default: the GitHub Pages site and localhost)
+//   ALLOWED_ORIGINS      comma-separated origins allowed to call this (default: the GitHub Pages site, the mtg-commander-deckrater.xyz custom domain and localhost)
 //   MOXFIELD_USER_AGENT  the user agent Moxfield approves if you're granted API access; without it Moxfield usually refuses
 //   ARCHIDEKT_USER_AGENT the same for Archidekt. Its bot protection turns away Vercel's shared hosting addresses, so ask Archidekt to
 //                        allow this tool and put the user agent (or key) they give you here
 
-const DEFAULT_ORIGINS = ["https://alexanderbickler.github.io", "http://localhost:3000", "http://127.0.0.1:3000"];
+const DEFAULT_ORIGINS = ["https://alexanderbickler.github.io", "https://www.mtg-commander-deckrater.xyz", "https://mtg-commander-deckrater.xyz", "http://localhost:3000", "http://127.0.0.1:3000"];
 const TIMEOUT_MS = 8000;
 const MAX_CARDS = 400;
 const MAX_BYTES = 2_000_000;   // a decklist page is far smaller; stop reading anything bigger
