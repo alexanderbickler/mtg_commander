@@ -262,5 +262,7 @@ module.exports.loadDeck = loadDeck;
 module.exports.getJson = getJson;
 module.exports.FetchError = FetchError;
 module.exports.ARCHIDEKT_UA = ARCHIDEKT_UA;
+module.exports.fromMoxfield = fromMoxfield;
+module.exports.UA = UA;
 module.exports.commanderFromHint = commanderFromHint;
 module.exports.allowedOrigin = allowedOrigin;

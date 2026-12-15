@@ -2,13 +2,15 @@
 // Returns the cards played most often in popular public Archidekt decks for that commander, for the rater's Deck Optimizer:
 //   {source, commander, fallback, decks: [{id, name, url, bracket, views}], cards: [{name, n, cats: ["Ramp", ...]}]}
 //
-// It reads Archidekt's public deck search, takes the most-viewed Commander decks (preferring ones tagged at or below the asked
+// It reads a deck site's public deck search, takes the most-viewed Commander decks (preferring ones tagged at or below the asked
 // bracket), and counts how many of them play each card. Results are cached for a day per commander and bracket.
-// Archidekt is the only source: Moxfield has no public search this tool is approved to use.
+// Sources, in order: Moxfield (using the same approved user agent as the deck importer), then Archidekt. Archidekt's search is
+// refused from Vercel's network unless Archidekt has approved this tool, so it is the fallback.
 
-const {allowedOrigin, FetchError, getJson, ARCHIDEKT_UA} = require("./deck.js");
+const {allowedOrigin, FetchError, getJson, fromMoxfield, ARCHIDEKT_UA, UA} = require("./deck.js");
 
 const MAX_DECKS = 12;          // deck lists read per request (each is a ~200 KB download)
+const MOX_BATCH = 4;           // Moxfield deck lists read at a time, to stay polite
 const MIN_PREFERRED = 6;       // below this many decks at the right bracket, top up with the most viewed of any bracket
 const BASIC = /^(snow-covered )?(plains|island|swamp|mountain|forest|wastes)$/i;
 const COLOR_NAME = {W: "White", U: "Blue", B: "Black", R: "Red", G: "Green"};
@@ -48,7 +50,8 @@ function cardsOf(d){
   return out;
 }
 
-async function popular(commander, bracket, colors){
+// ---- Archidekt ----
+async function archidektSource(commander, bracket, colors){
   let results = commander ? await search({commanderName: commander}).catch(e => { if (e.code === "unreachable" || e.code === "blocked") throw e; return []; }) : [];
   let picked = pick(results, bracket), fallback = "";
   if (picked.length < 4 && colors){
@@ -57,24 +60,95 @@ async function popular(commander, bracket, colors){
   }
   if (!picked.length) throw new FetchError(404, "no_decks", "No public Archidekt decks found for this commander.");
   const settled = await Promise.allSettled(picked.map(d => getJson(`https://archidekt.com/api/decks/${d.id}/`, headers())));
-  const decks = [], tally = new Map();
+  const decks = [], lists = [];
   settled.forEach((r, i) => {
     if (r.status !== "fulfilled") return;
     const meta = picked[i];
     decks.push({id: meta.id, name: String(meta.name || "").slice(0, 80), url: "https://archidekt.com/decks/" + meta.id, bracket: meta.edhBracket ?? null, views: meta.viewCount || 0});
+    lists.push(cardsOf(r.value));
+  });
+  return {source: "Archidekt", fallback, decks, lists};
+}
+
+// ---- Moxfield ----
+const moxHeaders = () => ({"User-Agent": process.env.MOXFIELD_USER_AGENT || UA});
+// Moxfield's deck JSON → [{name, cats}] for the main deck (no commander, basic lands or sideboard).
+function moxCardsOf(d){
+  const x = fromMoxfield(d), out = [];
+  x.cards.forEach(l => {
+    const name = l.replace(/^\d+\s+/, "");
+    if (name && !BASIC.test(name)) out.push({name, cats: []});
+  });
+  return out;
+}
+// Moxfield's search lists decks as {publicId, name, viewCount, ...}; read it defensively since the shape isn't documented.
+function moxPick(json, bracket){
+  const list = (json && (json.data || json.decks || json.results)) || [];
+  const rows = list.map(d => ({id: d.publicId || d.id, name: d.name, views: d.viewCount || d.views || 0, bracket: d.bracket ?? d.autoBracket ?? null, size: d.mainboardCount ?? d.cardCount ?? null, hub: d.privacy || d.visibility}))
+    .filter(d => d.id && /^[\w-]{1,64}$/.test(String(d.id)) && (d.size == null || (d.size >= 90 && d.size <= 110)) && (!d.hub || /public/i.test(String(d.hub))));
+  const fits = d => d.bracket == null || bracket >= 5 || d.bracket <= bracket;
+  const first = rows.filter(fits);
+  return (first.length >= MIN_PREFERRED ? first : [...first, ...rows.filter(d => !fits(d))]).slice(0, MAX_DECKS);
+}
+async function moxfieldSource(commander, bracket){
+  if (!commander) throw new FetchError(404, "no_decks", "No commander to search Moxfield for.");
+  const front = commander.split(" // ")[0];
+  const names = front !== commander ? [commander, front] : [commander];
+  let picked = [], note = "";
+  for (const name of names){
+    const q = new URLSearchParams({pageNumber: "1", pageSize: "40", sortType: "views", sortDirection: "Descending", fmt: "commander", commanderCardName: name});
+    const j = await getJson("https://api2.moxfield.com/v2/decks/search?" + q, moxHeaders());
+    picked = moxPick(j, bracket);
+    if (picked.length) break;
+    note = `Moxfield search for "${name}" returned ${Array.isArray(j && j.data) ? j.data.length : "an unexpected shape of"} decks`;
+  }
+  if (!picked.length) throw new FetchError(404, "no_decks", "No public Moxfield decks found for this commander.", note);
+  const decks = [], lists = [];
+  for (let i = 0; i < picked.length; i += MOX_BATCH){
+    const batch = picked.slice(i, i + MOX_BATCH);
+    const settled = await Promise.allSettled(batch.map(d => getJson(`https://api2.moxfield.com/v3/decks/all/${d.id}`, moxHeaders())));
+    settled.forEach((r, k) => {
+      if (r.status !== "fulfilled") return;
+      const meta = batch[k];
+      decks.push({id: meta.id, name: String(meta.name || "").slice(0, 80), url: "https://moxfield.com/decks/" + meta.id, bracket: meta.bracket, views: meta.views});
+      lists.push(moxCardsOf(r.value));
+    });
+  }
+  return {source: "Moxfield", fallback: "", decks, lists};
+}
+
+// Counts how many of the decks play each card.
+function tallyLists(lists){
+  const tally = new Map();
+  lists.forEach(list => {
     const seen = new Set();
-    cardsOf(r.value).forEach(c => {
+    list.forEach(c => {
       if (seen.has(c.name)) return; seen.add(c.name);           // a card counts once per deck
       const t = tally.get(c.name) || {name: c.name, n: 0, cats: new Map()};
       t.n++; c.cats.forEach(x => t.cats.set(x, (t.cats.get(x) || 0) + 1));
       tally.set(c.name, t);
     });
   });
-  if (!decks.length) throw new FetchError(502, "upstream", "Couldn't read any of the popular decks.");
-  const min = decks.length >= 6 ? 2 : 1;
-  const cards = [...tally.values()].filter(t => t.n >= min).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 400)
-    .map(t => ({name: t.name, n: t.n, cats: [...t.cats].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0])}));
-  return {source: "Archidekt", commander, fallback, decks, cards};
+  return tally;
+}
+
+async function popular(commander, bracket, colors){
+  const tries = [["Moxfield", () => moxfieldSource(commander, bracket)], ["Archidekt", () => archidektSource(commander, bracket, colors)]];
+  const why = [];
+  for (const [name, run] of tries){
+    try {
+      const src = await run();
+      if (src.decks.length < 3){ why.push(`${name}: only ${src.decks.length} readable deck${src.decks.length===1?"":"s"}`); continue; }
+      const tally = tallyLists(src.lists);
+      const min = src.decks.length >= 6 ? 2 : 1;
+      const cards = [...tally.values()].filter(t => t.n >= min).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 400)
+        .map(t => ({name: t.name, n: t.n, cats: [...t.cats].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0])}));
+      return {source: src.source, commander, fallback: src.fallback, decks: src.decks, cards};
+    } catch (e) {
+      why.push(`${name}: ${e.code === "blocked" ? "refused the request (" + (e.detail || "HTTP 403") + ")" : (e.message || "failed") + (e.detail ? " (" + e.detail + ")" : "")}`);
+    }
+  }
+  throw new FetchError(502, "no_source", "Popular-deck lookup isn't available right now.", why.join("; "));
 }
 
 async function handler(req, res){
@@ -107,3 +181,6 @@ module.exports = handler;
 module.exports.pick = pick;
 module.exports.cardsOf = cardsOf;
 module.exports.popular = popular;
+module.exports.moxPick = moxPick;
+module.exports.moxCardsOf = moxCardsOf;
+module.exports.tallyLists = tallyLists;

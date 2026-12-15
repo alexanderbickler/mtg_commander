@@ -359,7 +359,7 @@ code{font:14px var(--mono)}
 
     <section class="panel" id="opt-panel" aria-labelledby="opt-title">
       <h2 class="ptitle" id="opt-title">Deck Optimizer</h2>
-      <p class="hint" style="margin-bottom:12px">Ask for an upgrade in your own words. It reads the most popular public <a href="https://archidekt.com/" target="_blank" rel="noopener">Archidekt<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a> decks for your commander, picks the cards they play that yours doesn't, suggests what to cut for them, and checks every swap against the bracket rules so the deck doesn't move up a bracket.</p>
+      <p class="hint" style="margin-bottom:12px">Ask for an upgrade in your own words. It reads the most popular public <a href="https://moxfield.com/" target="_blank" rel="noopener">Moxfield<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a> (or <a href="https://archidekt.com/" target="_blank" rel="noopener">Archidekt<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>) decks for your commander, picks the cards they play that yours doesn't, suggests what to cut for them, and checks every swap against the bracket rules so the deck doesn't move up a bracket.</p>
       <form id="opt-form" class="opt-form">
         <label class="label" for="opt-q">What should the deck do better?</label>
         <input type="text" id="opt-q" maxlength="300" autocomplete="off" placeholder="e.g. My deck lacks protection. Recommend the most popular protection spells and what to cut." aria-describedby="opt-hint">
@@ -1391,7 +1391,7 @@ async function loadPopular(r){
   const colors = ((cmdCard && cmdCard.color_identity) || []).join("");
   const res = await fetch(`${POPULAR_API}?commander=${encodeURIComponent(name)}&bracket=${r.rec_b}&colors=${colors}`, {headers:{Accept:"application/json"}});
   const body = await res.json().catch(()=>({}));
-  if (!res.ok) throw new Error(body.message || `The optimizer service answered ${res.status}.`);
+  if (!res.ok) throw new Error((body.message || `The optimizer service answered ${res.status}.`) + (body.detail ? ` (${body.detail})` : ""));
   return body;
 }
 // Why a swap would raise the bracket, in words.
@@ -1462,7 +1462,7 @@ async function runOptimizer(){
   try {
     const ask = parseAsk($("opt-q").value);
     const general = !ask.roles.length, roles = general ? weakestRoles(r) : ask.roles;
-    optSay("Reading popular decks on Archidekt…");
+    optSay("Reading popular decks for your commander…");
     const pop = await loadPopular(r);
     optSay(`Checking ${pop.cards.length} popular cards against the ${TIERS[r.rec_b].name} rules…`);
     const res = await computeSwaps(r, pop, roles, ask.count);
@@ -1483,7 +1483,7 @@ function renderOptimizer(r, pop, roles, general, res){
   const thumb = d => { const img = imageOf(d); return img ? `<img src="${esc(img.small||img.normal)}" width="84" height="117" loading="lazy" decoding="async" alt="">` : `<span class="noimg">${esc(d?.name||"")}</span>`; };
   const swap = s => {
     const roleTags = s.cand.hits.slice(0,2).map(x=>`<span class="tag">${esc(x.label)}</span>`).join("");
-    const tags = s.cand.cats?.length ? ` Archidekt players tag it ${ordinalList(s.cand.cats.map(esc))}.` : "";
+    const tags = s.cand.cats?.length ? ` ${esc(pop.source)} players tag it ${ordinalList(s.cand.cats.map(esc))}.` : "";
     return `<li class="swap">
       <a class="pic" href="${scry(s.add)}" target="_blank" rel="noopener">${thumb(s.cand.d)}<span class="sr-only">${esc(s.add)} (opens in a new tab)</span></a>
       <div>
@@ -1496,7 +1496,7 @@ function renderOptimizer(r, pop, roles, general, res){
   };
   const head = `<div class="optsum">
       <p style="margin:0"><b>${general ? "Your weakest areas" : "Looking for"}:</b> ${esc(labels)}. Staying within <b>Bracket ${r.rec_b} · ${TIERS[r.rec_b].name}</b>.</p>
-      <p class="hint">Compared with ${N} popular public Archidekt deck${N===1?"":"s"} for ${pop.fallback==="colors" ? `decks in your colors, since Archidekt has few for ${esc(pop.commander||"this commander")}` : esc(pop.commander||"this commander")}.</p>
+      <p class="hint">Compared with ${N} popular public ${esc(pop.source)} deck${N===1?"":"s"} for ${pop.fallback==="colors" ? `decks in your colors, since Archidekt has few for ${esc(pop.commander||"this commander")}` : esc(pop.commander||"this commander")}.</p>
     </div>`;
   let body;
   if (res.swaps.length){
@@ -1507,7 +1507,7 @@ function renderOptimizer(r, pop, roles, general, res){
     body = `<p class="status">${res.wantedCount ? `No swap for ${esc(labels)} keeps this deck in Bracket ${r.rec_b} and makes it stronger.` : `None of the popular decks play ${esc(labels)} cards that yours is missing, in at least 2 of ${N} decks.`} Try asking for something else.</p>`;
   }
   const skipped = res.rejected.length ? `<details class="skipped"><summary>Skipped because they'd raise the bracket (${res.rejected.length})</summary><ul>${res.rejected.slice(0,8).map(x=>`<li>${cardLink(x.name)}: ${x.why}.</li>`).join("")}</ul></details>` : "";
-  const used = `<details class="skipped"><summary>Decks this is based on (${N})</summary><ul>${pop.decks.map(d=>`<li>${extLink(d.url, esc(d.name||"Deck "+d.id))}${d.bracket?` · tagged Bracket ${d.bracket}`:""} · ${d.views.toLocaleString()} views</li>`).join("")}</ul></details>`;
+  const used = `<details class="skipped"><summary>Decks this is based on (${N})</summary><ul>${pop.decks.map(d=>`<li>${extLink(d.url, esc(d.name||"Deck "+d.id))}${d.bracket?` · tagged Bracket ${d.bracket}`:""}${d.views?` · ${d.views.toLocaleString()} views`:""}</li>`).join("")}</ul></details>`;
   return head + body + skipped + used + `<p class="hint" style="margin-top:10px">Popular isn't the same as right for your plan. Read each card before you swap it in, and expect the cuts to need your judgment.</p>`;
 }
 function setOptBase(r){
