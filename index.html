@@ -1305,8 +1305,10 @@ function applyImport(p){
 let lastImported = "", importTimer;
 // Browsers can't read Moxfield or Archidekt decks from this page (no CORS permission), so pasted links go through
 // a small server function on Vercel (api/deck.js) that fetches the deck and returns its commander and cards.
-// If the page itself is served from Vercel, it uses that deployment's own /api/deck.
-const DECK_PROXY = /\.vercel\.app$/.test(location.hostname) ? "/api/deck" : "https://mtgcommander.vercel.app/api/deck";
+// If the page itself is served from Vercel (a vercel.app address or the custom domain), it uses that site's own /api/deck, which
+// needs no cross-origin permission. From GitHub Pages (or a local file) it calls the shared Vercel deployment.
+const VERCEL_HOST = /(^|\.)(vercel\.app|mtg-commander-deckrater\.xyz)$/;
+const DECK_PROXY = VERCEL_HOST.test(location.hostname) ? "/api/deck" : "https://mtgcommander.vercel.app/api/deck";
 async function importFromLink(){
   const u = $("deckurl").value.trim(), link = deckLink(u);
   if (!link || u===lastImported){ if (!link) importMsg(""); return; }

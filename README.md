@@ -109,6 +109,10 @@ There are three ways to get a deck in. None of them rates the deck until you cho
 
 Editing the fields after a rating shows a notice instead of re-rating; choose **Rate deck** again to update.
 
+## Where the site is served
+
+The same `index.html` is served from GitHub Pages (`alexanderbickler.github.io/mtg_commander`) and from Vercel (`mtgcommander.vercel.app` and the custom domain `www.mtg-commander-deckrater.xyz`). On either Vercel address the page calls that site's own `/api/deck` and `/api/popular`. On GitHub Pages (or a local file) it calls the shared Vercel deployment, which allows that origin. If you add another domain, add it to `VERCEL_HOST` in `index.html` if Vercel serves it, or to `ALLOWED_ORIGINS` if it doesn't.
+
 ## Deck link importer (Vercel)
 
 `api/deck.js` (deck links) and `api/popular.js` (the Deck Optimizer's popularity data) are Vercel serverless functions. GitHub Pages keeps serving the site; Vercel only runs these two.
@@ -116,7 +120,7 @@ Editing the fields after a rating shows a notice instead of re-rating; choose **
 1. Sign in at [vercel.com](https://vercel.com) with GitHub and choose **Add New → Project**, then import this repository. Keep the defaults: **Framework Preset: Other**, no build command.
 2. Deploy. This project's importer lives at `https://mtgcommander.vercel.app/api/deck`, which is what `DECK_PROXY` in `index.html` points to. If you move it to another Vercel domain, update `DECK_PROXY` to match.
 3. Optional **Environment Variables** (Project → Settings):
-   - `ALLOWED_ORIGINS`: comma-separated sites allowed to use the importer. Defaults to `https://alexanderbickler.github.io` plus localhost. The Vercel deployment's own domain is always allowed.
+   - `ALLOWED_ORIGINS`: comma-separated sites allowed to use the importer. Defaults to `https://alexanderbickler.github.io`, the `mtg-commander-deckrater.xyz` custom domain and localhost. The Vercel deployment's own domain is always allowed.
    - `MOXFIELD_USER_AGENT`: Moxfield blocks unknown servers. If you email Moxfield and they grant API access, they give you a user agent string; put it here and Moxfield links will load.
    - `ARCHIDEKT_USER_AGENT`: the same for Archidekt. Its bot protection (Cloudflare) refuses requests from shared hosting networks such as Vercel's, even though the same request works from a home connection. If Archidekt links fail with "HTTP 403, bot protection", ask Archidekt to allow this tool and put the user agent or key they give you here. Until then, the Send to Rater bookmark and pasted text exports still work, since they run in your own browser.
 
