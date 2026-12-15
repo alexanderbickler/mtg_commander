@@ -1,17 +1,37 @@
 # Commander Bracket Rater
 
-Paste a Magic: The Gathering Commander decklist or deck link and get a recommended bracket (1–5) based on Wizards of the Coast's published Commander Bracket rules, a 1–10 power level, and a breakdown of the mana base.
+Paste a Magic: The Gathering Commander decklist or deck link and get a recommended bracket (1–5) based on Wizards of the Coast's published Commander Bracket rules (December 14, 2026 beta update), a 1–10 power level, and a breakdown of the mana base.
 
 **Live site:** [https://alexanderbickler.github.io/commander-bracket-rater/](https://alexanderbickler.github.io/mtg_commander/)
 
 ## What it checks
 
+The rules set a *floor*: the lowest bracket the deck can be in. Each rule below raises the floor if the deck breaks it.
+
 | Rule | Bracket effect |
 | --- | --- |
-| Game Changers (53-card list, Feb 2026 update) | 1–3 → Bracket 3, 4+ → Bracket 4 |
-| Mass land denial | Bracket 4 |
-| Chained extra turns | Bracket 4 (single extra turns → Bracket 2) |
-| Two-card infinite combos | Late game → Bracket 3, early game → Bracket 4 |
+| Game Changers (59-card list, December 2026 update) | 1–3 → Bracket 3, 4–6 → Bracket 4, 7+ → Bracket 5 |
+| Fast-mana Game Changers (the "Permanent Fast Mana" group) | 1–3 → Bracket 4, 4+ → Bracket 5. Sol Ring isn't a Game Changer and is fine everywhere |
+| Mass land denial | Bracket 5 (Brackets 1–4 all bar it) |
+| Extra turns | One extra-turn card is fine. More than one, a repeatable engine, or one plus ways to recast it → Bracket 4 |
+| Two-card combos | Any known two-card combo → Bracket 4 (the old "not before turn six" wording is gone) |
+
+### The five brackets (December 2026)
+
+| | 1 Exhibition | 2 Battlecruiser | 3 Clash | 4 High-Power | 5 Unlimited |
+| --- | --- | --- | --- | --- | --- |
+| Expected setup turns | About 9 | About 8 | About 7 | About 5 | As fast as possible |
+| Game Changers | None | None | Up to 3 | Up to 6 | Any |
+| Fast-mana Game Changers | None | None | None | Up to 3 | Any |
+| Mass land denial | No | No | No | No | Allowed |
+| Extra turns | No intent for more than one | No intent for more than one | No intent for more than one | Allowed | Allowed |
+| Two-card combos | No | No | No | Allowed | Allowed |
+
+What changed from the February 2026 version: Brackets 4 and 5 were merged into one new Bracket 5, so Bracket 4 is now **High-Power** and Bracket 5 is **Unlimited** (it includes cEDH but isn't limited to it). Bracket 2 is now **Battlecruiser** and Bracket 3 is **Clash**. Bracket 3 no longer allows fast-mana Game Changers or any two-card combo, and Bracket 4 allows up to six Game Changers, three of them fast mana. Extra turns are judged by intent to take more than one, instead of "chaining".
+
+Wizards also sorted the Game Changers into five groups: Disruption, Tutors, Resource Advantage, Permanent Fast Mana and Combo Pieces. The result page shows the deck's Game Changers under those groups.
+
+Game Changers added in December 2026: Griselbrand, Sylvan Primordial (both unbanned), Entomb, Demonic Consultation, Tainted Pact, Displacer Kitten, Mana Drain, Mox Opal, Mox Amber and Gemstone Caverns. Removed: Biorhythm, Coalition Victory, Consecrated Sphinx and Panoptic Mirror. Source: [Wizards' announcement](https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026).
 
 ## Power level (1–10)
 
@@ -38,11 +58,11 @@ The power level maps to a bracket:
 
 | Power level | 1.0–3.9 | 4.0–5.9 | 6.0–6.9 | 7.0–7.9 | 8.0–10 |
 | --- | --- | --- | --- | --- | --- |
-| Bracket | 1 Exhibition | 2 Core | 3 Upgraded | 4 Optimized | 5 cEDH |
+| Bracket | 1 Exhibition | 2 Battlecruiser | 3 Clash | 4 High-Power | 5 Unlimited |
 
-The recommended bracket is the higher of the power level's bracket and the rules floor above, so the power level can raise a bracket but never lower it below what the rules require. You can also mark a deck as "theme first" (lets a Bracket 2 power level with no rule violations drop to Bracket 1) or "tuned for competitive pods" (turns Bracket 4 into Bracket 5).
+The recommended bracket is the higher of the power level's bracket and the rules floor above, so the power level can raise a bracket but never lower it below what the rules require. You can also mark a deck as "theme first" (lets a Bracket 2 power level with no rule violations drop to Bracket 1) or "all-out power, winning above all" (turns Bracket 4 into Bracket 5). The power bands are this site's own estimate and were not changed by the December 2026 update.
 
-While cards are being looked up, the verdict panel shows a loading spinner, **"Rating your deck, please wait…"** and a progress bar, so a provisional bracket never flashes up and then changes. If Scryfall can't be reached, the page falls back to its built-in lists: tutors, fast mana and free interaction are shown as power signals and can move a deck up one bracket, and the verdict is labeled "rules only".
+While cards are being looked up, the verdict panel shows a loading spinner, **"Rating your deck, please wait…"** and a progress bar, so a provisional bracket never flashes up and then changes. If Scryfall can't be reached, the page falls back to its built-in lists: tutors, fast mana and free interaction are shown as power signals and can move a deck from the rules floor up to Bracket 3, and the verdict is labeled "rules only".
 
 ## Mana base
 
@@ -99,7 +119,7 @@ If a list doesn't mark its commander, the commander box stays empty so you can t
 - Deck import relies on Moxfield's and Archidekt's own deck data, which they can change at any time. If an import stops working, paste the text export instead.
 - Mass land denial, extra-turn, combo and tutor detection uses built-in lists of well-known cards and may miss obscure ones. Use [Commander Spellbook's Find My Combos](https://commanderspellbook.com/find-my-combos/) for a full combo check.
 - Doesn't check the [banned list](https://magic.wizards.com/en/banned-restricted-list).
-- When Wizards updates the Game Changers list, edit the `GAME_CHANGERS` array in `index.html`. The live list is on [Scryfall](https://scryfall.com/search?q=is%3Agamechanger).
+- Wizards' bracket system is still in beta. When it updates the Game Changers list, edit `GAME_CHANGERS` and `GC_CATEGORIES` in `index.html` (the categories decide which cards count as fast mana), and the limits in `rate()`. The live list is on [Scryfall](https://scryfall.com/search?q=is%3Agamechanger).
 
 ## Running locally
 

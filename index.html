@@ -278,7 +278,7 @@ code{font:14px var(--mono)}
     <div>
       <div class="gems" aria-hidden="true"><span class="gem"><svg class="mana" viewBox="0 0 32 32" focusable="false"><use href="#m-W"/></svg></span><span class="gem"><svg class="mana" viewBox="0 0 32 32" focusable="false"><use href="#m-U"/></svg></span><span class="gem"><svg class="mana" viewBox="0 0 32 32" focusable="false"><use href="#m-B"/></svg></span><span class="gem"><svg class="mana" viewBox="0 0 32 32" focusable="false"><use href="#m-R"/></svg></span><span class="gem"><svg class="mana" viewBox="0 0 32 32" focusable="false"><use href="#m-G"/></svg></span></div>
       <h1>Commander Bracket Rater</h1>
-      <p class="sub">Paste a decklist or a deck link and get a bracket (1–5) based on Wizards' published rules (Game Changers, mass land denial, chained extra turns and two-card combos), a 1–10 power level built from eight weighted factors, and a breakdown of the mana base.</p>
+      <p class="sub">Paste a decklist or a deck link and get a bracket (1–5) based on Wizards' published rules (Game Changers, fast mana, mass land denial, extra turns and two-card combos), a 1–10 power level built from eight weighted factors, and a breakdown of the mana base.</p>
     </div>
   </header>
 
@@ -316,7 +316,7 @@ code{font:14px var(--mono)}
         <legend class="label">How is this deck played?</legend>
         <label class="radio"><input type="radio" name="intent" id="intent-auto" value="auto" checked><span>Let the cards decide<small>Rate from the list alone.</small></span></label>
         <label class="radio"><input type="radio" name="intent" id="intent-ex" value="exhibition"><span>Theme first, winning second<small>Allows Bracket 1 (Exhibition) if the rules permit it.</small></span></label>
-        <label class="radio"><input type="radio" name="intent" id="intent-cedh" value="cedh"><span>Tuned for competitive pods<small>Allows Bracket 5 (cEDH) if the list is Bracket 4.</small></span></label>
+        <label class="radio"><input type="radio" name="intent" id="intent-unlimited" value="unlimited"><span>All-out power, winning above all<small>Allows Bracket 5 (Unlimited, includes cEDH) if the list is Bracket 4.</small></span></label>
       </fieldset>
       <div class="row">
         <button type="button" class="primary" id="rate">Rate deck</button>
@@ -339,16 +339,18 @@ code{font:14px var(--mono)}
         <caption class="sr-only">What each bracket allows, and the power levels this site maps to each one</caption>
         <thead><tr><th scope="col"><span class="sr-only">Rule</span></th>
           <th scope="col" style="color:var(--t1)">1 · Exhibition<span>Theme over power</span></th>
-          <th scope="col" style="color:var(--t2)">2 · Core<span>Precon-level</span></th>
-          <th scope="col" style="color:var(--t3)">3 · Upgraded<span>Tuned, strong synergy</span></th>
-          <th scope="col" style="color:var(--t4)">4 · Optimized<span>High power, anything goes</span></th>
-          <th scope="col" style="color:var(--t5)">5 · cEDH<span>Tournament meta</span></th></tr></thead>
+          <th scope="col" style="color:var(--t2)">2 · Battlecruiser<span>Longer, incremental games</span></th>
+          <th scope="col" style="color:var(--t3)">3 · Clash<span>More disruption and power</span></th>
+          <th scope="col" style="color:var(--t4)">4 · High-Power<span>Explosive, well tuned</span></th>
+          <th scope="col" style="color:var(--t5)">5 · Unlimited<span>No restrictions, includes cEDH</span></th></tr></thead>
         <tbody>
-          <tr><th scope="row">Game Changers</th><td>None</td><td>None</td><td>Up to 3</td><td>Any</td><td>Any</td></tr>
-          <tr><th scope="row">Mass land denial</th><td>No</td><td>No</td><td>No</td><td>Allowed</td><td>Allowed</td></tr>
-          <tr><th scope="row">Extra turns</th><td>Avoid</td><td>Not chained</td><td>Not chained</td><td>Allowed</td><td>Allowed</td></tr>
-          <tr><th scope="row">2-card infinite combos</th><td>No</td><td>No</td><td>Not early game</td><td>Allowed</td><td>Allowed</td></tr>
-          <tr><th scope="row">Tutors</th><td colspan="5">No hard limit since the October 2025 update, but many tutors make a deck play above its bracket.</td></tr>
+          <tr><th scope="row">Setup turns before losing<br><small>(expected)</small></th><td>About 9</td><td>About 8</td><td>About 7</td><td>About 5</td><td>As fast as possible</td></tr>
+          <tr><th scope="row">Game Changers</th><td>None</td><td>None</td><td>Up to 3</td><td>Up to 6</td><td>Any</td></tr>
+          <tr><th scope="row">Fast-mana Game Changers</th><td>None</td><td>None</td><td>None</td><td>Up to 3</td><td>Any</td></tr>
+          <tr><th scope="row">Mass land denial</th><td>No</td><td>No</td><td>No</td><td>No</td><td>Allowed</td></tr>
+          <tr><th scope="row">Extra turns</th><td>No intent for more than one</td><td>No intent for more than one</td><td>No intent for more than one</td><td>Allowed</td><td>Allowed</td></tr>
+          <tr><th scope="row">2-card combos</th><td>No</td><td>No</td><td>No</td><td>Allowed</td><td>Allowed</td></tr>
+          <tr><th scope="row">Tutors</th><td colspan="5">No hard limit, but the Game Changer tutors count toward the Game Changer limits, and many tutors make a deck play above its bracket.</td></tr>
           <tr><th scope="row">Power level<br><small>(this site, 1–10)</small></th><td>1.0–3.9</td><td>4.0–5.9</td><td>6.0–6.9</td><td>7.0–7.9</td><td>8.0–10</td></tr>
         </tbody>
       </table>
@@ -356,7 +358,7 @@ code{font:14px var(--mono)}
 
     <h2 class="sec">Where to check your deck</h2>
     <div class="links">
-      <div><a href="https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-february-9-2026" target="_blank" rel="noopener">Official bracket update (Feb 2026)<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a><p>Wizards' latest changes, including Farewell and Biorhythm joining the Game Changers.</p></div>
+      <div><a href="https://magic.wizards.com/en/news/announcements/commander-brackets-beta-update-december-14-2026" target="_blank" rel="noopener">Official bracket update (Dec 2026)<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a><p>Wizards' latest changes: Brackets 4 and 5 merged and renamed, Mana Drain, Griselbrand and more joining the Game Changers.</p></div>
       <div><a href="https://scryfall.com/search?q=is%3Agamechanger&order=name" target="_blank" rel="noopener">Game Changers list<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a><p>Scryfall keeps the live official list.</p></div>
       <div><a href="https://moxfield.com/" target="_blank" rel="noopener">Moxfield<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a><p>Build and export decks. Moxfield also shows its own bracket estimate on each deck.</p></div>
       <div><a href="https://archidekt.com/" target="_blank" rel="noopener">Archidekt<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a><p>Another deck builder. Paste a deck link or its text export here.</p></div>
@@ -364,7 +366,7 @@ code{font:14px var(--mono)}
       <div><a href="https://edhrec.com/" target="_blank" rel="noopener">EDHREC<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a><p>Common cards and strategies for your commander.</p></div>
       <div><a href="https://magic.wizards.com/en/banned-restricted-list" target="_blank" rel="noopener">Banned &amp; restricted list<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a><p>Check legality. This rater doesn't check bans.</p></div>
     </div>
-    <p class="foot">How the rating works: the hard rules set the lowest bracket the deck can be in (the <i>rules floor</i>). The power level can only raise it. The page looks up every card on <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a> and scores eight factors from 0 to 10, then combines them with the formula from <a href="https://codingace.net/general/edh_power_level.html" target="_blank" rel="noopener">CodingAce's EDH power level calculator<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>: <code>Mana Engine × 18% + Consistency × 18% + Win Pressure × 20% + Interaction × 14% + Resilience × 10% + Protection × 8% + Disruptive Pressure × 7% + Card Quality × 5%</code>. The table above turns that into a bracket. How each factor is scored from the cards is this site's own estimate. Draw, removal, tutor, ramp and finisher detection reads each card's rules text, so unusual wording can be missed or miscounted. Land counts use the colors Scryfall lists for each land; fetch lands count toward the basic land types they can find. If Scryfall can't be reached, the page falls back to its built-in lists of tutors, fast mana and free interaction. The Game Changers list matches the February 2026 update (53 cards). Mass land denial, extra-turn and combo detection uses built-in lists of well-known cards, so it may miss obscure ones. Always talk it over with your playgroup before the game.</p>
+    <p class="foot">How the rating works: the hard rules set the lowest bracket the deck can be in (the <i>rules floor</i>). The power level can only raise it. The page looks up every card on <a href="https://scryfall.com/docs/api" target="_blank" rel="noopener">Scryfall<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a> and scores eight factors from 0 to 10, then combines them with the formula from <a href="https://codingace.net/general/edh_power_level.html" target="_blank" rel="noopener">CodingAce's EDH power level calculator<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>: <code>Mana Engine × 18% + Consistency × 18% + Win Pressure × 20% + Interaction × 14% + Resilience × 10% + Protection × 8% + Disruptive Pressure × 7% + Card Quality × 5%</code>. The table above turns that into a bracket. How each factor is scored from the cards is this site's own estimate. Draw, removal, tutor, ramp and finisher detection reads each card's rules text, so unusual wording can be missed or miscounted. Land counts use the colors Scryfall lists for each land; fetch lands count toward the basic land types they can find. If Scryfall can't be reached, the page falls back to its built-in lists of tutors, fast mana and free interaction. The Game Changers list matches the December 2026 update (59 cards, sorted into Wizards' five categories). Bracket limits follow that update too: Game Changer, fast mana, mass land denial, extra-turn and two-card combo limits set the lowest bracket, and the power level can only raise it. Mass land denial, extra-turn and combo detection uses built-in lists of well-known cards, so it may miss obscure ones. Always talk it over with your playgroup before the game.</p>
   </section>
   </main>
 
@@ -378,7 +380,15 @@ code{font:14px var(--mono)}
 const SAMPLE = "Commander\n1 Cosmic Spider-Man\n\nDeck\n1 Agent Venom\n1 Amazing Acrobatics\n1 Anti-Venom, Horrifying Healer\n1 Araña, Heart of the Spider\n1 Arcane Signet\n1 Aunt May\n1 Bagel and Schmear\n1 Command Tower\n1 Costume Closet\n1 Daily Bugle Building\n1 Damage Control Crew\n1 Exotic Orchard\n1 Fabled Passage\n5 Forest\n1 Glacial Fortress\n1 Grow Extra Arms\n1 Guy in the Chair\n1 Gwenom, Remorseless\n1 Hinterland Harbor\n3 Island\n1 Kapow!\n1 Mary Jane Watson\n1 Miles Morales // Ultimate Spider-Man\n1 Mystic Monastery\n1 Ominous Asylum\n1 Origin of Spider-Man\n1 Path of Ancestry\n1 Peter Parker // Amazing Spider-Man\n1 Peter Parker's Camera\n5 Plains\n1 Prairie Stream\n1 Radioactive Spider\n1 Razorverge Thicket\n1 Rent Is Due\n1 Romantic Rendezvous\n1 SP//dr, Piloted by Peni\n1 Savage Lands\n1 Savage Mansion\n1 Scarlet Spider, Ben Reilly\n1 Scarlet Spider, Kaine\n1 Scattered Groves\n1 School Daze\n1 Scorched Geyser\n1 Scout the City\n1 Silk, Web Weaver\n1 Skyward Spider\n1 Sol Ring\n1 Spectacular Spider-Man\n1 Spectacular Tactics\n1 Spider-Bot\n1 Spider-Byte, Web Warden\n1 Spider-Gwen, Free Spirit\n1 Spider-Ham, Peter Porker\n1 Spider-Man India\n1 Spider-Man No More\n1 Spider-Man Noir\n1 Spider-Man, Brooklyn Visionary\n1 Spider-Man, Miles Morales\n1 Spider-Man, To the Rescue\n1 Spider-Man, Web-Slinger\n1 Spider-Punk\n1 Spider-Rex, Daring Dino\n1 Spider-UK\n1 Spider-Verse\n1 Spider-Woman, Secret Agent\n1 Spiders-Man, Heroic Horde\n1 Sudden Strike\n1 Sun-Spider, Nimble Webber\n1 Sunpetal Grove\n1 Superior Spider-Man\n2 Swamp\n1 Syncopate\n1 Terramorphic Expanse\n1 The Clone Saga\n1 The Death of Gwen Stacy\n1 Thriving Bluff\n1 Thriving Heath\n1 Thriving Isle\n1 Thriving Moor\n1 Thwip!\n1 University Campus\n1 Villainous Wrath\n1 Web Up\n1 Web-Warriors\n1 Whoosh!\n1 Wisecrack\n1 With Great Power . . .\n1 Wraith, Vicious Vigilante";
 const SAMPLE_URL = "https://moxfield.com/decks/nDJpUUSxvkiU_IkOGDmqvA";
 
-const GAME_CHANGERS = ["Ad Nauseam","Ancient Tomb","Aura Shards","Biorhythm","Bolas's Citadel","Braids, Cabal Minion","Chrome Mox","Coalition Victory","Consecrated Sphinx","Crop Rotation","Cyclonic Rift","Demonic Tutor","Drannith Magistrate","Enlightened Tutor","Farewell","Field of the Dead","Fierce Guardianship","Force of Will","Gaea's Cradle","Gamble","Gifts Ungiven","Glacial Chasm","Grand Arbiter Augustin IV","Grim Monolith","Humility","Imperial Seal","Intuition","Jeska's Will","Lion's Eye Diamond","Mana Vault","Mishra's Workshop","Mox Diamond","Mystical Tutor","Narset, Parter of Veils","Natural Order","Necropotence","Notion Thief","Opposition Agent","Orcish Bowmasters","Panoptic Mirror","Rhystic Study","Seedborn Muse","Serra's Sanctum","Smothering Tithe","Survival of the Fittest","Teferi's Protection","Tergrid, God of Fright","Thassa's Oracle","The One Ring","The Tabernacle at Pendrell Vale","Underworld Breach","Vampiric Tutor","Worldly Tutor"];
+const GAME_CHANGERS = ["Ad Nauseam","Ancient Tomb","Aura Shards","Bolas's Citadel","Braids, Cabal Minion","Chrome Mox","Crop Rotation","Cyclonic Rift","Demonic Consultation","Demonic Tutor","Displacer Kitten","Drannith Magistrate","Enlightened Tutor","Entomb","Farewell","Field of the Dead","Fierce Guardianship","Force of Will","Gaea's Cradle","Gamble","Gemstone Caverns","Gifts Ungiven","Glacial Chasm","Grand Arbiter Augustin IV","Grim Monolith","Griselbrand","Humility","Imperial Seal","Intuition","Jeska's Will","Lion's Eye Diamond","Mana Drain","Mana Vault","Mishra's Workshop","Mox Amber","Mox Diamond","Mox Opal","Mystical Tutor","Narset, Parter of Veils","Natural Order","Necropotence","Notion Thief","Opposition Agent","Orcish Bowmasters","Rhystic Study","Seedborn Muse","Serra's Sanctum","Smothering Tithe","Survival of the Fittest","Sylvan Primordial","Tainted Pact","Teferi's Protection","Tergrid, God of Fright","Thassa's Oracle","The One Ring","The Tabernacle at Pendrell Vale","Underworld Breach","Vampiric Tutor","Worldly Tutor"];
+// How Wizards groups the Game Changers (December 2026 update). Permanent Fast Mana has its own limits per bracket.
+const GC_CATEGORIES = {
+  "Disruption": ["Aura Shards","Braids, Cabal Minion","Cyclonic Rift","Drannith Magistrate","Farewell","Fierce Guardianship","Force of Will","Glacial Chasm","Grand Arbiter Augustin IV","Humility","Narset, Parter of Veils","Notion Thief","Opposition Agent","Orcish Bowmasters","Teferi's Protection","Tergrid, God of Fright","The Tabernacle at Pendrell Vale"],
+  "Tutors": ["Crop Rotation","Demonic Consultation","Demonic Tutor","Enlightened Tutor","Entomb","Gamble","Gifts Ungiven","Imperial Seal","Intuition","Mystical Tutor","Natural Order","Survival of the Fittest","Tainted Pact","Vampiric Tutor","Worldly Tutor"],
+  "Resource Advantage": ["Bolas's Citadel","Field of the Dead","Griselbrand","Jeska's Will","Mana Drain","Necropotence","Rhystic Study","Seedborn Muse","Smothering Tithe","Sylvan Primordial","The One Ring"],
+  "Permanent Fast Mana": ["Ancient Tomb","Chrome Mox","Gaea's Cradle","Gemstone Caverns","Grim Monolith","Lion's Eye Diamond","Mana Vault","Mishra's Workshop","Mox Amber","Mox Diamond","Mox Opal","Serra's Sanctum"],
+  "Combo Pieces": ["Ad Nauseam","Displacer Kitten","Thassa's Oracle","Underworld Breach"]
+};
 
 const MLD = ["Armageddon","Ravages of War","Catastrophe","Jokulhaups","Obliterate","Decree of Annihilation","Ruination","Wildfire","Destructive Force","Sunder","Boom // Bust","Winter Orb","Static Orb","Rising Waters","Hokori, Dust Drinker","Blood Moon","Magus of the Moon","Back to Basics","Epicenter","Global Ruin","Impending Disaster","Keldon Firebombers","Tectonic Break","Thoughts of Ruin","Apocalypse","Cataclysm","Myojin of Infinite Rage","Devastation","Burning of Xinye","Contamination","Infernal Darkness","Stasis","Tangle Wire","Worldpurge","Upheaval","Fall of the Thran","Mana Vortex","Acid Rain","Worldfire","Numot, the Devastator"];
 
@@ -452,11 +462,11 @@ const BANDS = [[8,5],[7,4],[6,3],[4,2],[0,1]];
 const bandOf = p => BANDS.find(([min])=>p>=min)[1];
 
 const TIERS = {
-  1:{name:"Exhibition", color:"var(--t1)", line:"Theme first. Plays well with other casual, thematic decks."},
-  2:{name:"Core", color:"var(--t2)", line:"About the strength of a current preconstructed deck. Games are fair and interactive."},
-  3:{name:"Upgraded", color:"var(--t3)", line:"Tuned beyond a precon, with strong synergy and a few powerful cards."},
-  4:{name:"Optimized", color:"var(--t4)", line:"High power with no restrictions. Expect fast, lethal games."},
-  5:{name:"cEDH", color:"var(--t5)", line:"Built to win against a competitive tournament meta."}
+  1:{name:"Exhibition", color:"var(--t1)", line:"Theme first, guided by flavor, novelty and the rule of cool. Expect about nine turns of setup before anyone loses."},
+  2:{name:"Battlecruiser", color:"var(--t2)", line:"Longer, more incremental games with a focused plan and low early pressure. Expect about eight turns of setup."},
+  3:{name:"Clash", color:"var(--t3)", line:"More disruption, consistency and power, with up to three Game Changers (none of them fast mana). Expect about seven turns of setup."},
+  4:{name:"High-Power", color:"var(--t4)", line:"Explosive, well-tuned decks with extra turns, two-card combos and up to six Game Changers (three of them fast mana). Expect about five turns of setup."},
+  5:{name:"Unlimited", color:"var(--t5)", line:"No restrictions: the strongest decks you can build, playing to win. Includes cEDH but isn't limited to it."}
 };
 
 /* ---------- helpers ---------- */
@@ -470,7 +480,7 @@ const cardLink = n => `<a href="${scry(n)}" target="_blank" rel="noopener" title
 const cardList = names => names.length ? `<div class="cards">${names.map(cardLink).join("")}</div>` : "";
 const spellbook = (a,b) => "https://commanderspellbook.com/search/?q=" + encodeURIComponent(`card:"${a}" card:"${b}"`);
 
-const M = { gc:mapOf(GAME_CHANGERS), mld:mapOf(MLD), et:mapOf(EXTRA_TURNS), eng:mapOf(TURN_ENGINES), rec:mapOf(RECURSION), tut:mapOf(TUTORS), fast:mapOf(FAST_MANA), free:mapOf(FREE_INTERACTION), hic:mapOf(HIGH_IMPACT_COMMANDERS) };
+const M = { gc:mapOf(GAME_CHANGERS), pfm:mapOf(GC_CATEGORIES["Permanent Fast Mana"]), mld:mapOf(MLD), et:mapOf(EXTRA_TURNS), eng:mapOf(TURN_ENGINES), rec:mapOf(RECURSION), tut:mapOf(TUTORS), fast:mapOf(FAST_MANA), free:mapOf(FREE_INTERACTION), hic:mapOf(HIGH_IMPACT_COMMANDERS) };
 
 /* ---------- card data (Scryfall) ---------- */
 const CARD_DATA = new Map(); // norm(name) -> Scryfall card, or null when Scryfall doesn't know the name
@@ -814,7 +824,7 @@ function rate(text, cmdField, intent, retry){
   const keyset = new Set(); cards.forEach(c=>faceKeys(c.name).forEach(k=>keyset.add(k))); cmds.forEach(c=>faceKeys(c).forEach(k=>keyset.add(k)));
   const find = map => { const out=new Set(); keyset.forEach(k=>{ if (map.has(k)) out.add(map.get(k)); }); return [...out].sort(); };
 
-  const gc=find(M.gc), mld=find(M.mld), et=find(M.et), eng=find(M.eng), rec=find(M.rec), tut=find(M.tut), fast=find(M.fast).filter(n=>n!=="Sol Ring"), free=find(M.free);
+  const gc=find(M.gc), gcFast=gc.filter(n=>M.pfm.has(norm(n))), mld=find(M.mld), et=find(M.et), eng=find(M.eng), rec=find(M.rec), tut=find(M.tut), fast=find(M.fast).filter(n=>n!=="Sol Ring"), free=find(M.free);
   const has = n => keyset.has(norm(n));
   const cmdKeys = new Set(cmds.map(norm));
   const combos = COMBOS.filter(([a,b])=>has(a)&&has(b)).map(([a,b,cost,what])=>{
@@ -822,32 +832,48 @@ function rate(text, cmdField, intent, retry){
     const early = cost <= (withCmd ? 8 : 7);
     return {a,b,cost,what,early,withCmd};
   });
-  const chaining = eng.length>0 || et.length>=3 || (et.length>=2 && rec.length>0);
+  // December 2026: the test is intent to take more than one extra turn. One flat extra-turn card is fine; two, an engine, or one plus ways to recast it is not.
+  const chaining = eng.length>0 || et.length>=2 || (et.length>=1 && rec.length>0);
 
   const checks=[]; let floor=1;
   const bump = b => { if (b>floor) floor=b; };
 
-  // Game Changers
+  // Game Changers: none through Bracket 2, up to 3 in Bracket 3, up to 6 in Bracket 4, any in Bracket 5
   if (gc.length===0) checks.push({s:"ok",t:"No Game Changers",p:"Fits every bracket.",n:"0"});
-  else if (gc.length<=3){ bump(3); checks.push({s:"warn",t:"Game Changers",p:"Brackets 1–2 allow none; Bracket 3 allows up to 3.",n:gc.length+" / 3",cards:gc}); }
-  else { bump(4); checks.push({s:"bad",t:"Game Changers",p:"More than 3 puts the deck in Bracket 4 or higher.",n:gc.length+" / 3",cards:gc}); }
+  else {
+    const gcFloor = gc.length<=3 ? 3 : gc.length<=6 ? 4 : 5;
+    bump(gcFloor);
+    const groups = Object.entries(GC_CATEGORIES).map(([cat,list])=>({cat,cards:gc.filter(n=>list.includes(n))})).filter(g=>g.cards.length);
+    checks.push({s:gcFloor===3?"warn":"bad",pill:gcFloor>=5?"Bracket 5":"Bracket "+gcFloor+"+",t:"Game Changers",
+      p:gcFloor===3?"Brackets 1–2 allow none. Bracket 3 allows up to 3.":gcFloor===4?"More than 3 puts the deck in Bracket 4. Bracket 4 allows up to 6.":"More than 6 means Bracket 5, the only bracket with no Game Changer limit.",
+      n:gc.length+" / "+(gcFloor===3?3:6),groups});
+  }
 
-  // MLD
-  if (mld.length){ bump(4); checks.push({s:"bad",t:"Mass land denial",p:"Only allowed in Brackets 4–5.",n:mld.length,cards:mld}); }
+  // Permanent fast mana Game Changers: none through Bracket 3, up to 3 in Bracket 4, any in Bracket 5
+  if (!gcFast.length) checks.push({s:"ok",t:"No fast-mana Game Changers",p:"Sol Ring is fine in every bracket. This is about the Game Changers in the Permanent Fast Mana group, like Mana Vault or Ancient Tomb.",n:"0"});
+  else {
+    const fmFloor = gcFast.length<=3 ? 4 : 5;
+    bump(fmFloor);
+    checks.push({s:"bad",pill:fmFloor>=5?"Bracket 5":"Bracket "+fmFloor+"+",t:"Fast-mana Game Changers",
+      p:fmFloor===4?"Bracket 3 allows none. Bracket 4 allows up to 3.":"More than 3 means Bracket 5, the only bracket with no limit on fast mana.",
+      n:gcFast.length+" / 3",cards:gcFast});
+  }
+
+  // MLD: barred through Bracket 4
+  if (mld.length){ bump(5); checks.push({s:"bad",pill:"Bracket 5",t:"Mass land denial",p:"Brackets 1–4 all expect none. Only Bracket 5 has no restrictions.",n:mld.length,cards:mld}); }
   else checks.push({s:"ok",t:"No mass land denial",p:"Nothing that destroys, locks or strips multiple lands.",n:"0"});
 
-  // Extra turns
+  // Extra turns: Brackets 1-3 expect no intent to take more than one extra turn
   if (!et.length) checks.push({s:"ok",t:"No extra turns",p:"No extra-turn cards found.",n:"0"});
-  else if (chaining){ bump(4); checks.push({s:"bad",t:"Chained extra turns",p:(eng.length?"Repeatable extra-turn engine":"Several extra-turn cards"+(rec.length?" plus ways to recast them":""))+". Chaining turns is Bracket 4+.",n:et.length,cards:[...et,...rec]}); }
-  else { bump(2); checks.push({s:"warn",t:"Extra turns (not chained)",p:"Fine in Brackets 2–3 as long as they aren't looped. Bracket 1 decks should avoid them.",n:et.length,cards:et}); }
+  else if (chaining){ bump(4); checks.push({s:"bad",pill:"Bracket 4+",t:"Multiple extra turns",p:(eng.length?"A repeatable extra-turn engine":et.length>=2?"More than one extra-turn card":"An extra-turn card plus ways to recast it")+" shows intent to take more than one extra turn. That is Bracket 4+. Keeping to one extra-turn card, with nothing to recur it, stays under Bracket 4.",n:et.length,cards:[...et,...rec]}); }
+  else checks.push({s:"ok",t:"One extra-turn card",p:"A single extra turn is fine in every bracket. Keep it to one per deck.",n:"1",cards:et});
 
-  // Combos
+  // Combos: barred through Bracket 3 (the "before turn six" wording is gone)
   if (!combos.length) checks.push({s:"ok",t:"No known two-card combos",p:`None from the built-in list. <a href="https://commanderspellbook.com/find-my-combos/" target="_blank" rel="noopener">Check the full list on Commander Spellbook<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a>`,n:"0"});
   else {
-    const early = combos.some(c=>c.early);
-    bump(early?4:3);
-    checks.push({s:early?"bad":"warn",t:early?"Early-game two-card combo":"Late-game two-card combo",
-      p:early?"Cheap enough to assemble in the first few turns. That is Bracket 4+.":"Brackets 1–2 allow none. Bracket 3 allows them only late in the game.",
+    bump(4);
+    checks.push({s:"bad",pill:"Bracket 4+",t:"Two-card combo",
+      p:"Brackets 1–3 allow none, however late in the game. Bracket 4 and up allow them. If you find one in your own deck by accident, Wizards suggests not winning with it in Brackets 1–3.",
       n:combos.length, combos});
   }
 
@@ -867,25 +893,23 @@ function rate(text, cmdField, intent, retry){
     if (pw.band>floor) notes.push(`A power level of ${pw.power.toFixed(1)} is in the Bracket ${pw.band} range, above what the rules alone require (Bracket ${floor}).`);
     else if (pw.band<floor) notes.push(`The power level (${pw.power.toFixed(1)}) reads like Bracket ${pw.band}, but the rules below keep the deck at Bracket ${floor} or higher.`);
     if (intent==="exhibition" && floor===1 && rec_b===2){ rec_b=1; notes.push("Marked as theme first, so it's rated Bracket 1 (Exhibition)."); }
-    else if (intent==="exhibition" && floor===2 && rec_b===2) notes.push("Bracket 1 decks should avoid extra turns entirely; cut them to play at Exhibition.");
-    if (rec_b===5 && intent!=="cedh") notes.push("A power level of 8 or more is cEDH territory. Bracket 5 also means building for a competitive meta; if the deck isn't, call it Bracket 4.");
-    if (intent==="cedh" && rec_b===4){ rec_b=5; notes.push("Marked as tuned for competitive pods. Bracket 5 is about intent and metagame, not just card choices."); }
-    else if (floor===4 && rec_b===4 && cedhSignals>=3) notes.push("The list has several cEDH hallmarks (fast mana, dense tutors, free interaction, cheap combos). If you tune it for a competitive meta, call it Bracket 5.");
-    if (intent==="cedh" && rec_b<4) notes.push("Bracket 5 needs a Bracket 4-level list built for a competitive meta. By its cards, this deck isn't there yet.");
+    if (rec_b===5 && floor<5 && intent!=="unlimited") notes.push("A power level of 8 or more is Bracket 5 (Unlimited): no restrictions, built to win as fast as possible. That includes cEDH but isn't limited to it. If the deck isn't built that way, call it Bracket 4.");
+    if (intent==="unlimited" && rec_b===4){ rec_b=5; notes.push("Marked as all-out power, so it's rated Bracket 5 (Unlimited). Bracket 5 is about intent, not just card choices."); }
+    else if (floor===4 && rec_b===4 && cedhSignals>=3) notes.push("The list has several Bracket 5 hallmarks (fast mana, dense tutors, free interaction, cheap combos). If you build it to win above everything else, call it Bracket 5.");
+    if (intent==="unlimited" && rec_b<4) notes.push("Bracket 5 needs a Bracket 4-level list built to win at any cost. By its cards, this deck isn't there yet.");
     if (intent==="exhibition" && rec_b>=3) notes.push(`You chose theme first, but ${floor>=3?"the rules below":"its power level"} keep${floor>=3?"":"s"} the deck out of Bracket 1.`);
   }
   else if (floor<=2){
     if (tut.length>=4 || fast.length>=3 || free.length>=3 || power>=6){ rec_b=3; notes.push("No rule forces Bracket 3, but the tutors, fast mana or free spells make it play above a precon."); }
     else if (intent==="exhibition" && floor===1){ rec_b=1; }
-    else if (intent==="exhibition" && floor===2){ rec_b=2; notes.push("Bracket 1 decks should avoid extra turns entirely; cut them to play at Exhibition."); }
     else rec_b=2;
   }
   if (!pw){
     if (floor===4){
-      if (intent==="cedh") { rec_b=5; notes.push("Marked as tuned for competitive pods. Bracket 5 is about intent and metagame, not just card choices."); }
-      else if (cedhSignals>=3) notes.push("The list has several cEDH hallmarks (fast mana, dense tutors, free interaction, cheap combos). If you tune it for a competitive meta, call it Bracket 5.");
+      if (intent==="unlimited") { rec_b=5; notes.push("Marked as all-out power, so it's rated Bracket 5 (Unlimited). Bracket 5 is about intent, not just card choices."); }
+      else if (cedhSignals>=3) notes.push("The list has several Bracket 5 hallmarks (fast mana, dense tutors, free interaction, cheap combos). If you build it to win above everything else, call it Bracket 5.");
     }
-    if (intent==="cedh" && floor<4) notes.push("Bracket 5 needs a Bracket 4-legal list built for a competitive meta. By its cards, this deck isn't there yet.");
+    if (intent==="unlimited" && floor<4) notes.push("Bracket 5 needs a Bracket 4-legal list built to win at any cost. By its cards, this deck isn't there yet.");
     if (intent==="exhibition" && floor>=3) notes.push("You chose theme first, but the rules below keep the deck out of Bracket 1.");
   }
 
@@ -893,10 +917,13 @@ function rate(text, cmdField, intent, retry){
   const down=[];
   if (pw && rec_b>floor) down.push(`Its power level, not a rule, sets this bracket. To reach Bracket ${rec_b-1}, lower the strongest factors below: fewer tutors and fast mana, less efficient interaction or win conditions, or a higher curve.`);
   if (!pw && rec_b===3 && floor<=2) down.push("Cut some tutors, fast mana or free spells to play at Bracket 2.");
-  if (gc.length>3) down.push(`Cut ${gc.length-3} Game Changer${gc.length-3>1?"s":""} to reach Bracket 3, or all ${gc.length} for Bracket 2.`);
+  if (gc.length>6) down.push(`Cut ${gc.length-6} Game Changer${gc.length-6>1?"s":""} to get back to Bracket 4's limit of six.`);
+  if (gcFast.length>3) down.push(`Cut ${gcFast.length-3} fast-mana Game Changer${gcFast.length-3>1?"s":""} to get back to Bracket 4's limit of three.`);
+  if (gcFast.length>0) down.push(`Cut ${gcFast.map(esc).join(", ")} to reach Bracket 3, which allows no fast-mana Game Changers.`);
+  if (gc.length>3) down.push(`Keep at most three Game Changers (cut ${gc.length-3}) for Bracket 3, or cut all ${gc.length} for Bracket 2.`);
   else if (gc.length>0) down.push(`Cut ${gc.length===1?"the Game Changer":"all "+gc.length+" Game Changers"} to reach Bracket 2.`);
-  if (mld.length) down.push(`Remove mass land denial: ${mld.map(esc).join(", ")}.`);
-  if (chaining) down.push("Trim extra-turn cards (and the ways to recast them) so turns can't be chained.");
+  if (mld.length) down.push(`Remove mass land denial to leave Bracket 5: ${mld.map(esc).join(", ")}.`);
+  if (chaining) down.push("Keep to one extra-turn card, with no engine and no ways to recast it, to drop below Bracket 4.");
   combos.forEach(c=>down.push(`Break up ${esc(c.a)} + ${esc(c.b)} by cutting one piece${c.withCmd?" (the other is your commander)":""}.`));
 
   return {cards,cmds,total,gc,mld,et,rec,tut,fast,free,combos,checks,floor,rec_b,notes,down,power,cedhSignals,pw,pending,mana};
@@ -1052,9 +1079,9 @@ function render(r){
     <h3 class="sec">Bracket rules</h3>
     <div class="checks">
       ${r.checks.map(c=>`<div class="check">
-        <span class="pill ${c.s}">${c.s==="ok"?"Clear":c.s==="warn"?"Limited":"Bracket 4+"}</span>
-        <div><h4>${c.t}</h4><p>${c.p}</p>${c.cards?cardList(c.cards):""}
-          ${c.combos?`<div class="cards">${c.combos.map(k=>`<span>${cardLink(k.a)} + ${cardLink(k.b)} <span class="x">${esc(k.what)} · ${k.early?"early":"late"}</span> <span class="x">${extLink(spellbook(k.a,k.b), "Spellbook", `combo page for ${k.a} and ${k.b}`)}</span></span>`).join("")}</div>`:""}
+        <span class="pill ${c.s}">${c.pill||(c.s==="ok"?"Clear":c.s==="warn"?"Limited":"Bracket 4+")}</span>
+        <div><h4>${c.t}</h4><p>${c.p}</p>${c.cards?cardList(c.cards):""}${c.groups?c.groups.map(g=>`<p class="hint" style="margin:8px 0 2px"><b>${esc(g.cat)}</b> (${g.cards.length})</p>${cardList(g.cards)}`).join(""):""}
+          ${c.combos?`<div class="cards">${c.combos.map(k=>`<span>${cardLink(k.a)} + ${cardLink(k.b)} <span class="x">${esc(k.what)}</span> <span class="x">${extLink(spellbook(k.a,k.b), "Spellbook", `combo page for ${k.a} and ${k.b}`)}</span></span>`).join("")}</div>`:""}
         </div>
         <span class="n">${c.n}</span></div>`).join("")}
     </div>
