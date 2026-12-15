@@ -64,6 +64,26 @@ The recommended bracket is the higher of the power level's bracket and the rules
 
 While cards are being looked up, the verdict panel shows a loading spinner, **"Rating your deck, please wait…"** and a progress bar, so a provisional bracket never flashes up and then changes. If Scryfall can't be reached, the page falls back to its built-in lists: tutors, fast mana and free interaction are shown as power signals and can move a deck from the rules floor up to Bracket 3, and the verdict is labeled "rules only".
 
+### How the rules show up in the result
+
+- **Power level section:** says which rule or power band set the bracket (the *rules floor* versus the *power band*), and compares the deck's expected win turn with Wizards' setup turns (about 9, 8, 7 and 5 turns in Brackets 1–4).
+- **How the power level is built:** each factor notes the rule it touches. Fast mana is counted in Mana Engine and its fast-mana Game Changers also set the floor. Any two-card combo shapes Win Pressure and is Bracket 4+. Game Changers count in Card Quality. Mass land denial counts as Disruptive Pressure and is Bracket 5 only.
+- **Bracket rules:** lists which brackets the rules alone allow, why a deck is held up from lower ones, and how many Game Changer and fast-mana slots are left at the recommended bracket.
+- **To play at a lower bracket:** one block per lower bracket, listing exactly what to cut for the Game Changer, fast-mana, mass land denial, extra-turn and combo limits, then how far the power level has to fall.
+
+All of these read from one `LIMITS` table in `index.html`, so a future change to Wizards' limits is one edit.
+
+## Deck Optimizer
+
+Under the verdict, type what the deck should do better in plain words, for example *"My deck lacks protection. Recommend the most popular protection spells and what to cut for them."* The optimizer then:
+
+1. Finds the most-viewed complete public [Archidekt](https://archidekt.com/) Commander decks for your commander, preferring ones tagged at or below your bracket, and counts how many play each card (`api/popular.js`). If Archidekt has few decks for that commander it uses popular decks in the same colors.
+2. Keeps the popular cards your deck doesn't play that match what you asked for (protection, ramp, card draw, removal, board wipes, counterspells, tutors, recursion, win conditions or disruption). With no card type named, it works on the deck's two weakest power-level factors. A number in the question sets how many swaps, up to 10.
+3. Pairs each with a card to cut: cards the popular decks mostly don't play and that have no main role. It never cuts the commander, lands, Game Changers, combo pieces or cards that already do what you asked for.
+4. **Re-runs the full rating on every swap**, cumulatively, and drops any that would raise the recommended bracket, either through the rules floor (more Game Changers or fast mana than the bracket allows, a combo, mass land denial, extra turns) or by lifting the power level into the next band. The skipped cards are listed with the reason. It also skips swaps that wouldn't make the deck stronger.
+
+Popularity isn't the same as fit for your plan, and the cut suggestions are a heuristic, so read each card first. Only Archidekt is used for popularity: Moxfield has no public search this tool is approved to use. The popularity lists are cached for a day per commander.
+
 ## Mana base
 
 The result counts the basic lands by type (Plains, Island, Swamp, Mountain, Forest, plus Wastes when the deck makes colorless mana), shows how many lands can make each color, and lists the nonbasic and mixed lands grouped by the colors they make. Fetch lands count toward the basic types they can find.
@@ -91,7 +111,7 @@ Editing the fields after a rating shows a notice instead of re-rating; choose **
 
 ## Deck link importer (Vercel)
 
-`api/deck.js` is a Vercel serverless function. GitHub Pages keeps serving the site; Vercel only runs the importer.
+`api/deck.js` (deck links) and `api/popular.js` (the Deck Optimizer's popularity data) are Vercel serverless functions. GitHub Pages keeps serving the site; Vercel only runs these two.
 
 1. Sign in at [vercel.com](https://vercel.com) with GitHub and choose **Add New → Project**, then import this repository. Keep the defaults: **Framework Preset: Other**, no build command.
 2. Deploy. This project's importer lives at `https://mtgcommander.vercel.app/api/deck`, which is what `DECK_PROXY` in `index.html` points to. If you move it to another Vercel domain, update `DECK_PROXY` to match.
