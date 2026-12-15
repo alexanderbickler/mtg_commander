@@ -97,10 +97,13 @@ async function moxfieldSource(commander, bracket){
   let picked = [], note = "";
   for (const name of names){
     const q = new URLSearchParams({pageNumber: "1", pageSize: "40", sortType: "views", sortDirection: "Descending", fmt: "commander", commanderCardName: name});
-    const j = await getJson("https://api2.moxfield.com/v2/decks/search?" + q, moxHeaders());
+    let j;
+    try { j = await getJson("https://api2.moxfield.com/v2/decks/search?" + q, moxHeaders()); }
+    catch (e) { throw new FetchError(e.status || 502, e.code || "upstream", e.code === "not_found" ? "the search address answered 404" : (e.message || "the search failed"), e.detail); }
     picked = moxPick(j, bracket);
     if (picked.length) break;
-    note = `Moxfield search for "${name}" returned ${Array.isArray(j && j.data) ? j.data.length : "an unexpected shape of"} decks`;
+    const rows = j && (j.data || j.decks || j.results);
+    note = Array.isArray(rows) ? `the search for "${name}" listed ${rows.length} deck${rows.length===1?"":"s"}, none usable (first entry's fields: ${rows[0] ? Object.keys(rows[0]).slice(0, 14).join(", ") : "none"})` : `the search for "${name}" answered in an unexpected shape (fields: ${Object.keys(j || {}).slice(0, 10).join(", ") || "none"})`;
   }
   if (!picked.length) throw new FetchError(404, "no_decks", "No public Moxfield decks found for this commander.", note);
   const decks = [], lists = [];
@@ -143,7 +146,7 @@ async function popular(commander, bracket, colors){
       const min = src.decks.length >= 6 ? 2 : 1;
       const cards = [...tally.values()].filter(t => t.n >= min).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)).slice(0, 400)
         .map(t => ({name: t.name, n: t.n, cats: [...t.cats].sort((a, b) => b[1] - a[1]).slice(0, 2).map(x => x[0])}));
-      return {source: src.source, commander, fallback: src.fallback, decks: src.decks, cards};
+      return {source: src.source, commander, fallback: src.fallback, decks: src.decks, cards, notes: why};
     } catch (e) {
       why.push(`${name}: ${e.code === "blocked" ? "refused the request (" + (e.detail || "HTTP 403") + ")" : (e.message || "failed") + (e.detail ? " (" + e.detail + ")" : "")}`);
     }
