@@ -1,4 +1,4 @@
-// Vercel serverless function: GET /api/deck?url=<deck link from Moxfield, Archidekt, TappedOut, Deckstats or MTGGoldfish>
+// Vercel serverless function: GET /api/deck?url=<deck link from Moxfield, Archidekt, EDHREC, TappedOut, Deckstats or MTGGoldfish>
 // Returns {src, name, url, commanders: [...], cards: ["1 Sol Ring", ...]} with CORS headers for the rater's origins.
 //
 // Browsers can't read these sites' decks from another site (no CORS permission), but a server can.
@@ -29,6 +29,9 @@ function parseDeckUrl(raw){
   if (mox) return {site: "Moxfield", id: mox[1], url: `https://moxfield.com/decks/${mox[1]}`};
   const arch = host === "archidekt.com" && u.pathname.match(/^\/decks\/(\d{1,12})(\/|$)/);
   if (arch) return {site: "Archidekt", id: arch[1], url: `https://archidekt.com/decks/${arch[1]}`};
+  // edhrec.com/deckpreview/<hash>
+  const edh = host === "edhrec.com" && u.pathname.match(/^\/deckpreview\/([\w-]{6,40})\/?$/);
+  if (edh) return {site: "EDHREC", id: edh[1], url: `https://edhrec.com/deckpreview/${edh[1]}`};
   // tappedout.net/mtg-decks/<slug>/
   const to = host === "tappedout.net" && u.pathname.match(/^\/mtg-decks\/([a-z0-9-]{1,120})\/?/i);
   if (to) return {site: "TappedOut", id: to[1], url: `https://tappedout.net/mtg-decks/${to[1]}/`};
@@ -97,6 +100,18 @@ function fromArchidekt(d){
     else cards.push((c.quantity || 1) + " " + name);
   });
   return {name: d.name || "", commanders, cards};
+}
+
+// EDHREC's deck preview JSON → {name, commanders, cards}. The cards come grouped by type as [[name, quantity], ...]; the commander is listed apart.
+function fromEdhrec(d){
+  const deck = (d && d.deck) || {};
+  const cmdList = Array.isArray(deck.commander_v2) && deck.commander_v2.length ? deck.commander_v2.map(x => Array.isArray(x) ? x[0] : x) : (deck.commander || (d && d.commanders) || []);
+  const cards = [];
+  Object.values(deck.cards || {}).forEach(list => (Array.isArray(list) ? list : []).forEach(e => {
+    const name = Array.isArray(e) ? e[0] : null, qty = Array.isArray(e) ? e[1] : 1;
+    if (typeof name === "string" && name) cards.push((Number.isInteger(qty) && qty > 0 ? qty : 1) + " " + name);
+  }));
+  return {name: (d && d.header) || "", commanders: cmdList.filter(x => typeof x === "string" && x), cards};
 }
 
 // Moxfield's deck JSON (v3 "boards" shape, or the older v2 shape) → {name, commanders, cards}.
@@ -203,6 +218,7 @@ async function loadDeck(link){
     return {name: "", ...await loadTextSite(link)};
   }
   if (link.site === "Archidekt") return loadArchidekt(link);
+  if (link.site === "EDHREC") return fromEdhrec(await getJson(`https://edhrec.com/api/deckpreview/${link.id}`, {"User-Agent": UA}));
   const ua = process.env.MOXFIELD_USER_AGENT;
   const headers = {"User-Agent": ua || UA};
   try { return fromMoxfield(await getJson(`https://api2.moxfield.com/v3/decks/all/${link.id}`, headers)); }
@@ -239,7 +255,7 @@ async function handler(req, res){
 
   const raw = (req.query && req.query.url) || new URL(req.url, "http://x").searchParams.get("url");
   const link = parseDeckUrl(raw);
-  if (!link) return send(400, {error: "bad_url", message: "Paste a deck link from Moxfield, Archidekt, TappedOut, Deckstats or MTGGoldfish."});
+  if (!link) return send(400, {error: "bad_url", message: "Paste a deck link from Moxfield, Archidekt, EDHREC, TappedOut, Deckstats or MTGGoldfish."});
 
   try {
     const deck = await loadDeck(link);
@@ -264,5 +280,6 @@ module.exports.FetchError = FetchError;
 module.exports.ARCHIDEKT_UA = ARCHIDEKT_UA;
 module.exports.fromMoxfield = fromMoxfield;
 module.exports.UA = UA;
+module.exports.fromEdhrec = fromEdhrec;
 module.exports.commanderFromHint = commanderFromHint;
 module.exports.allowedOrigin = allowedOrigin;
