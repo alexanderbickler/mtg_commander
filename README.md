@@ -77,12 +77,12 @@ All of these read from one `LIMITS` table in `index.html`, so a future change to
 
 Under the verdict, type what the deck should do better in plain words, for example *"My deck lacks protection. Recommend the most popular protection spells and what to cut for them."* The optimizer then:
 
-1. Finds the most-viewed complete public [Archidekt](https://archidekt.com/) Commander decks for your commander, preferring ones tagged at or below your bracket, and counts how many play each card (`api/popular.js`). If Archidekt has few decks for that commander it uses popular decks in the same colors.
+1. Finds the most-viewed complete public Commander decks for your commander on [Moxfield](https://moxfield.com/), preferring ones tagged at or below your bracket, and counts how many play each card (`api/popular.js`). It uses the same approved user agent as the deck importer (`MOXFIELD_USER_AGENT`). If Moxfield can't be read it falls back to [Archidekt](https://archidekt.com/) (which, from Vercel, needs `ARCHIDEKT_USER_AGENT` approval for its search), where a commander with few decks uses popular decks in the same colors. If neither can be read, the page says so and shows what each source answered.
 2. Keeps the popular cards your deck doesn't play that match what you asked for (protection, ramp, card draw, removal, board wipes, counterspells, tutors, recursion, win conditions or disruption). With no card type named, it works on the deck's two weakest power-level factors. A number in the question sets how many swaps, up to 10.
 3. Pairs each with a card to cut: cards the popular decks mostly don't play and that have no main role. It never cuts the commander, lands, Game Changers, combo pieces or cards that already do what you asked for.
 4. **Re-runs the full rating on every swap**, cumulatively, and drops any that would raise the recommended bracket, either through the rules floor (more Game Changers or fast mana than the bracket allows, a combo, mass land denial, extra turns) or by lifting the power level into the next band. The skipped cards are listed with the reason. It also skips swaps that wouldn't make the deck stronger.
 
-Popularity isn't the same as fit for your plan, and the cut suggestions are a heuristic, so read each card first. Only Archidekt is used for popularity: Moxfield has no public search this tool is approved to use. The popularity lists are cached for a day per commander.
+Popularity isn't the same as fit for your plan, and the cut suggestions are a heuristic, so read each card first. Moxfield's search isn't a documented API, so `api/popular.js` reads its response defensively; the popularity lists are cached for a day per commander.
 
 ## Mana base
 
