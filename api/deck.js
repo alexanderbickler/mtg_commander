@@ -7,6 +7,8 @@
 // Environment variables (all optional):
 //   ALLOWED_ORIGINS      comma-separated origins allowed to call this (default: the GitHub Pages site and localhost)
 //   MOXFIELD_USER_AGENT  the user agent Moxfield approves if you're granted API access; without it Moxfield usually refuses
+//   ARCHIDEKT_USER_AGENT the same for Archidekt. Its bot protection turns away Vercel's shared hosting addresses, so ask Archidekt to
+//                        allow this tool and put the user agent (or key) they give you here
 
 const DEFAULT_ORIGINS = ["https://alexanderbickler.github.io", "http://localhost:3000", "http://127.0.0.1:3000"];
 const TIMEOUT_MS = 8000;
@@ -175,11 +177,29 @@ async function loadTextSite(link){
   return commanderFromHint(deck, link.id);
 }
 
+// Archidekt's deck API. Its bot protection (Cloudflare) refuses requests from shared hosting networks such as Vercel's
+// unless Archidekt has approved the caller, so a refusal is reported as "archidekt_blocked" and the page falls back to
+// the Send to Rater bookmark or a pasted export.
+async function loadArchidekt(link){
+  const headers = {"User-Agent": process.env.ARCHIDEKT_USER_AGENT || UA};
+  const url = `https://archidekt.com/api/decks/${link.id}/`;
+  try { return fromArchidekt(await getJson(url, headers)); }
+  catch (e) {
+    if (e.code !== "blocked") throw e;
+    await new Promise(r => setTimeout(r, 500));   // one retry, in case the refusal was momentary
+    try { return fromArchidekt(await getJson(url, headers)); }
+    catch (e2) {
+      if (e2.code === "blocked") throw new FetchError(502, "archidekt_blocked", "Archidekt doesn't allow this tool's server to read decks yet.", e2.detail);
+      throw e2;
+    }
+  }
+}
+
 async function loadDeck(link){
   if (["TappedOut", "Deckstats", "MTGGoldfish"].includes(link.site)){
     return {name: "", ...await loadTextSite(link)};
   }
-  if (link.site === "Archidekt") return fromArchidekt(await getJson(`https://archidekt.com/api/decks/${link.id}/`, {"User-Agent": UA}));
+  if (link.site === "Archidekt") return loadArchidekt(link);
   const ua = process.env.MOXFIELD_USER_AGENT;
   const headers = {"User-Agent": ua || UA};
   try { return fromMoxfield(await getJson(`https://api2.moxfield.com/v3/decks/all/${link.id}`, headers)); }
@@ -235,5 +255,6 @@ module.exports.parseDeckUrl = parseDeckUrl;
 module.exports.fromArchidekt = fromArchidekt;
 module.exports.fromMoxfield = fromMoxfield;
 module.exports.fromText = fromText;
+module.exports.loadDeck = loadDeck;
 module.exports.commanderFromHint = commanderFromHint;
 module.exports.allowedOrigin = allowedOrigin;
