@@ -98,13 +98,14 @@ Editing the fields after a rating shows a notice instead of re-rating; choose **
 3. Optional **Environment Variables** (Project → Settings):
    - `ALLOWED_ORIGINS`: comma-separated sites allowed to use the importer. Defaults to `https://alexanderbickler.github.io` plus localhost. The Vercel deployment's own domain is always allowed.
    - `MOXFIELD_USER_AGENT`: Moxfield blocks unknown servers. If you email Moxfield and they grant API access, they give you a user agent string; put it here and Moxfield links will load.
+   - `ARCHIDEKT_USER_AGENT`: the same for Archidekt. Its bot protection (Cloudflare) refuses requests from shared hosting networks such as Vercel's, even though the same request works from a home connection. If Archidekt links fail with "HTTP 403, bot protection", ask Archidekt to allow this tool and put the user agent or key they give you here. Until then, the Send to Rater bookmark and pasted text exports still work, since they run in your own browser.
 
 How each site is read:
 
 | Site | Link | What the importer fetches |
 | --- | --- | --- |
 | Moxfield | `moxfield.com/decks/<id>` | Moxfield's deck API (v3, then v2) |
-| Archidekt | `archidekt.com/decks/<id>` | Archidekt's deck API |
+| Archidekt | `archidekt.com/decks/<id>` | Archidekt's deck API (tried twice). Needs `ARCHIDEKT_USER_AGENT` approval to work from Vercel; the page's browser can't read it directly because Archidekt's CORS only allows its own sites |
 | TappedOut | `tappedout.net/mtg-decks/<slug>/` | The text export (`?fmt=txt`, then `?fmt=dec`); the commander comes from TappedOut's `*CMDR*` marker when present. TappedOut blocks automated requests, so the bookmark is the dependable route |
 | Deckstats | `deckstats.net/decks/<id>-<name>` | For `/decks/<owner>/<id>-<name>` links, Deckstats' internal deck API first (unofficial; its maintainer has said tools may use it). Then the text export (`?export_txt=1`, then `?export_dec=1`). The commander comes from the `# !Commander` flag. Deckstats blocks many automated clients, so the bookmark is the dependable route |
 | MTGGoldfish | `mtggoldfish.com/deck/<id>` or `/archetype/commander-<name>` | The deck's download, or the decklist on the archetype page; the commander is matched from the archetype name |

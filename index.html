@@ -1216,6 +1216,7 @@ async function importFromLink(){
     if ($("deckurl").value.trim()!==u) return;
     lastImported = "";
     const why = e.code==="moxfield_blocked" ? "Moxfield doesn't let this site read its decks yet."
+      : e.code==="archidekt_blocked" ? `Archidekt's bot protection refuses this site's server${e.detail ? ` (${e.detail})` : ""}. Your own browser isn't blocked.`
       : e.code==="not_found" ? `${link.site} says this deck doesn't exist or is private.`
       : e.code==="blocked" ? `${link.site} blocks automated requests, so the importer can't read this deck${e.detail ? ` (${e.detail})` : ""}.`
       : e.code==="unreadable" ? `Couldn't find a decklist at that ${link.site} link.`
