@@ -111,11 +111,11 @@ Editing the fields after a rating shows a notice instead of re-rating; choose **
 
 ## Where the site is served
 
-The same `index.html` is served from GitHub Pages (`alexanderbickler.github.io/mtg_commander`) and from Vercel (`mtgcommander.vercel.app` and the custom domain `www.mtg-commander-deckrater.xyz`). On either Vercel address the page calls that site's own `/api/deck` and `/api/popular`. On GitHub Pages (or a local file) it calls the shared Vercel deployment, which allows that origin. If you add another domain, add it to `VERCEL_HOST` in `index.html` if Vercel serves it, or to `ALLOWED_ORIGINS` if it doesn't.
+The same `index.html` is served from GitHub Pages (`alexanderbickler.github.io/mtg_commander`) and from Vercel (`mtgcommander.vercel.app` and the custom domain `www.mtg-commander-deckrater.xyz`). On either Vercel address the page calls that site's own `/api/deck`, `/api/popular` and `/api/edhrec`. On GitHub Pages (or a local file) it calls the shared Vercel deployment, which allows that origin. If you add another domain, add it to `VERCEL_HOST` in `index.html` if Vercel serves it, or to `ALLOWED_ORIGINS` if it doesn't.
 
 ## Deck link importer (Vercel)
 
-`api/deck.js` (deck links) and `api/popular.js` (the Deck Optimizer's popularity data) are Vercel serverless functions. GitHub Pages keeps serving the site; Vercel only runs these two.
+`api/deck.js` (deck links), `api/popular.js` (the Deck Optimizer's popularity data) and `api/edhrec.js` (the EDHREC deck browser) are Vercel serverless functions. GitHub Pages keeps serving the site; Vercel only runs these three.
 
 1. Sign in at [vercel.com](https://vercel.com) with GitHub and choose **Add New → Project**, then import this repository. Keep the defaults: **Framework Preset: Other**, no build command.
 2. Deploy. This project's importer lives at `https://mtgcommander.vercel.app/api/deck`, which is what `DECK_PROXY` in `index.html` points to. If you move it to another Vercel domain, update `DECK_PROXY` to match.
@@ -137,13 +137,15 @@ How each site is read:
 
 If a list doesn't mark its commander, the commander box stays empty so you can type it. The importer only fetches deck links on these six sites, never other URLs. It caches each deck for 5 minutes, and gives up after 8 seconds. Vercel's free Hobby plan covers this use.
 
-**EDHREC notes.** EDHREC needs no key or user agent, and it loaded from Vercel when tested (the example `edhrec.com/deckpreview/drUlQXPqCE3qyI083sLdgg` imports as the deck with Satoru Umezawa: the commander plus 99 cards). Only `deckpreview` links work; EDHREC commander and average-deck pages are not decklists. An unknown or private id shows "doesn't exist or is private" with the paste-the-text fallback. The Send to Rater bookmark doesn't cover EDHREC. If EDHREC ever starts refusing servers, copy the decklist from the deck page as text and paste it into the decklist box. Browsing EDHREC decks by commander and picking one from a list isn't built; only links are imported.
+**EDHREC notes.** EDHREC needs no key or user agent, and it loaded from Vercel when tested (the example `edhrec.com/deckpreview/drUlQXPqCE3qyI083sLdgg` imports as the deck with Satoru Umezawa: the commander plus 99 cards). Only `deckpreview` links work; EDHREC commander and average-deck pages are not decklists. An unknown or private id shows "doesn't exist or is private" with the paste-the-text fallback. The Send to Rater bookmark doesn't cover EDHREC. If EDHREC ever starts refusing servers, copy the decklist from the deck page as text and paste it into the decklist box. To pick a deck instead of pasting a link, use **Browse EDHREC decks for this commander** (below).
+
+**Browse EDHREC decks.** Under the Commander field, **Browse EDHREC decks for this commander** lists decks players saved to EDHREC for the commander you typed. Filter by EDHREC's bracket (2–5) and sort by most recent or lowest price; each row shows the bracket, save date, price, salt score, creature and land counts and tags, with **Use this deck** and a link to the deck on EDHREC. Using a deck puts its link in the deck link box and loads it through the normal importer, so you then choose **Rate deck**. EDHREC's bracket is its own estimate; this site rates the deck by Wizards' rules. `api/edhrec.js` (`GET /api/edhrec?commander=<name>&bracket=<2-5>&sort=recent|price&limit=<1-30>`) reads EDHREC's per-commander file (`json.edhrec.com/pages/decks/<commander-slug>.json`, up to about 12 MB) and returns only the short list, cached for an hour. EDHREC answers a missing page with "Access Denied", which is shown as "no deck list for that commander". For partners it tries the pair in both orders, then each partner alone (the page says when it used one partner). It works the same on the Vercel addresses and on GitHub Pages, which calls the shared Vercel deployment.
 
 **Caching and CORS.** Both API functions always send `Vary: Origin`, and send `Access-Control-Allow-Origin` only to allowed sites. Without `Vary`, a reply cached after a request with no `Origin` header (curl, a monitor) could be served to a GitHub Pages visitor without the permission header and the browser would block it.
 
 ## Protecting `main` and Vercel settings
 
-Setup that has to be done by the repository owner, in GitHub and Vercel. See [PUBLISHING.md](PUBLISHING.md#protecting-main-and-vercel-settings) for the exact steps: branch protection on `main`, Vercel's production branch, Sensitive environment variables, and a Firewall rate limit on `/api/deck` and `/api/popular`.
+Setup that has to be done by the repository owner, in GitHub and Vercel. See [PUBLISHING.md](PUBLISHING.md#protecting-main-and-vercel-settings) for the exact steps: branch protection on `main`, Vercel's production branch, Sensitive environment variables, and a Firewall rate limit on `/api/deck`, `/api/popular` and `/api/edhrec`.
 
 ## Limits
 

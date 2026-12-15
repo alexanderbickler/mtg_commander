@@ -101,7 +101,7 @@ Check it with `gh api repos/alexanderbickler/mtg_commander/branches/main/protect
 - **Settings → Git → Production Branch:** `main`. Pushes to any other branch then only create previews.
 - **Settings → Deployment Protection:** keep **Vercel Authentication** on for previews, so branch previews can't be used by others. Production stays public.
 - **Settings → Environment Variables:** `MOXFIELD_USER_AGENT` and `ARCHIDEKT_USER_AGENT` (if set) should be **Sensitive** and **Production only**. Set `ALLOWED_ORIGINS` only if you add a domain beyond the defaults.
-- **Firewall → Add rule:** rate limit the paths `/api/deck` and `/api/popular` (for example 30 requests a minute per IP, then block or challenge). Each uncached request calls Moxfield, Archidekt or EDHREC, so this protects their goodwill toward the site.
+- **Firewall → Add rule:** rate limit the paths `/api/deck`, `/api/popular` and `/api/edhrec` (for example 30 requests a minute per IP, then block or challenge). Each uncached request calls Moxfield, Archidekt or EDHREC (`/api/edhrec` downloads a file of up to about 12 MB), so this protects their goodwill toward the site.
 - **Domains:** `www.mtg-commander-deckrater.xyz` and `mtgcommander.vercel.app` both serve the same project, so one deployment keeps them identical.
 
 ### After a change
