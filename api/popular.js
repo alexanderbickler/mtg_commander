@@ -157,7 +157,8 @@ async function popular(commander, bracket, colors){
 
 async function handler(req, res){
   const origin = allowedOrigin(req.headers && req.headers.origin, req.headers && req.headers.host);
-  if (origin){ res.setHeader("Access-Control-Allow-Origin", origin); res.setHeader("Vary", "Origin"); }
+  res.setHeader("Vary", "Origin");
+  if (origin) res.setHeader("Access-Control-Allow-Origin", origin);
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("X-Content-Type-Options", "nosniff");
   const send = (status, body) => { res.statusCode = status; res.setHeader("Content-Type", "application/json; charset=utf-8"); res.end(JSON.stringify(body)); };
