@@ -4,8 +4,9 @@
 //
 // It reads a deck site's public deck search, takes the most-viewed Commander decks (preferring ones tagged at or below the asked
 // bracket), and counts how many of them play each card. Results are cached for a day per commander and bracket.
-// Sources, in order: Moxfield (using the same approved user agent as the deck importer), then Archidekt. Archidekt's search is
-// refused from Vercel's network unless Archidekt has approved this tool, so it is the fallback.
+// Sources, in order: Archidekt, then Moxfield. Moxfield's search is refused from Vercel's network even with the approved user agent
+// that its deck pages accept (HTTP 403, bot protection), so it is only the backup for when Archidekt's search is refused, which it
+// was for a while from Vercel. The reason a source was skipped is returned in `notes`.
 
 const {allowedOrigin, FetchError, getJson, fromMoxfield, ARCHIDEKT_UA, UA} = require("./deck.js");
 
@@ -136,7 +137,7 @@ function tallyLists(lists){
 }
 
 async function popular(commander, bracket, colors){
-  const tries = [["Moxfield", () => moxfieldSource(commander, bracket)], ["Archidekt", () => archidektSource(commander, bracket, colors)]];
+  const tries = [["Archidekt", () => archidektSource(commander, bracket, colors)], ["Moxfield", () => moxfieldSource(commander, bracket)]];
   const why = [];
   for (const [name, run] of tries){
     try {
