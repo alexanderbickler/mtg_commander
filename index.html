@@ -1163,7 +1163,7 @@ function render(r){
       <span>${r.total} cards${r.total!==100?` <span style="color:var(--warn)">(Commander decks are 100)</span>`:""}</span>
       ${deckUrl?`<span>${extLink(deckUrl, "Open deck")}</span>`:""}
     </div>
-    <div class="vtools"><button type="button" id="sections-toggle">Hide all</button><span>Power level, how it's built, mana base and cards by role</span></div>
+    <div class="vtools"><button type="button" id="sections-toggle">Hide all</button><span>Notes, power level, mana base, how it's built, lower-bracket steps and cards by role</span></div>
     ${r.notes.length?`<h3 class="sec">Notes</h3><ul class="advice">${r.notes.map(n=>`<li>${n}</li>`).join("")}</ul>`:""}
     ${powerSection(r)}
     ${manaSection(r.mana)}
@@ -1178,9 +1178,9 @@ function render(r){
     ${lowerSection(r)}
     ${cardsSection(r)}
   `;
-  // "Hide all" / "Show all" in the verdict drives these four sections; it reads "Hide all" only while every one is open.
+  // "Hide all" / "Show all" in the verdict drives every section below it (Notes and the lower-bracket steps only exist when there is something to show); it reads "Hide all" only while every one is open.
   const ctl = makeCollapsible(el, "h3.sec", syncAll);
-  const group = ["Power level", "How the power level is built", "Mana base", "Cards by role"].map(k=>ctl[k]).filter(Boolean);
+  const group = ["Notes", "Power level", "Mana base", "How the power level is built", "To play at a lower bracket", "Cards by role"].map(k=>ctl[k]).filter(Boolean);
   const allBtn = el.querySelector("#sections-toggle");
   function syncAll(){ if (allBtn) allBtn.textContent = group.every(c=>c.isOpen()) ? "Hide all" : "Show all"; }
   if (allBtn){
