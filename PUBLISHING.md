@@ -107,3 +107,14 @@ Check it with `gh api repos/alexanderbickler/mtg_commander/branches/main/protect
 ### After a change
 
 Merge through a pull request, wait for the Vercel deployment, then open the three addresses and import a deck from each site. `mtgcommander.vercel.app`, the custom domain and the GitHub Pages site should serve identical HTML.
+
+### If GitHub Pages is behind Vercel
+
+Vercel (`mtgcommander.vercel.app` and the custom domain) and GitHub Pages deploy separately from `main`, so one can lag. Compare them with `curl -s <address> | md5sum`; all three should print the same value. If Pages is behind:
+
+1. Open **Actions → pages build and deployment** and look at the newest run, which should be for the latest commit on `main`.
+2. **Failed** at "Build with Jekyll" with a message like `GET https://api.github.com/repos/…: 503`: this is a temporary GitHub error, not a problem in the site. Use **Re-run failed jobs**.
+3. **Queued** for a long time: cancel the run and run it again from the same page. A run that was re-run while GitHub was having trouble can stay queued and block newer deploys.
+4. Still stuck: any merge to `main` starts a new build, so the next real change will clear it. Don't push empty commits just to force one.
+
+Pages serves a build for a minute or two after it succeeds, so check again before assuming it failed.
